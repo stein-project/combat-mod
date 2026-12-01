@@ -9,8 +9,8 @@
 package dev.xavier.stein.combat;
 
 import dev.xavier.stein.loader.api.Entities;
-import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.WorldRender;
+import dev.xavier.stein.loader.api.helpers.Colors;
 
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -229,7 +229,7 @@ final class PresenceMarker {
         t.last = i;
     }
 
-    /** Every frame, in onRenderWorld. */
+    /** Every frame, in the world drawing after the translucent terrain (WorldDraw). */
     void frame(float partialTicks) {
         if (tracks.isEmpty() || !on()) {
             return;
@@ -328,11 +328,11 @@ final class PresenceMarker {
     private void colors(CombatConfig c) {
         if (c.clanColor != clanCode || clanRgb == 0) {
             clanCode = c.clanColor;
-            clanRgb = Option.rgb(String.valueOf(clanCode));
+            clanRgb = Colors.rgb(String.valueOf(clanCode));
         }
         if (c.allyColor != allyCode || allyRgb == 0) {
             allyCode = c.allyColor;
-            allyRgb = Option.rgb(String.valueOf(allyCode));
+            allyRgb = Colors.rgb(String.valueOf(allyCode));
         }
     }
 }

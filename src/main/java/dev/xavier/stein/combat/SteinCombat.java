@@ -9,31 +9,51 @@
 package dev.xavier.stein.combat;
 
 import dev.xavier.stein.loader.api.Entities;
-import dev.xavier.stein.loader.api.Gameplay;
 import dev.xavier.stein.loader.api.Hud;
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Log;
 import dev.xavier.stein.loader.api.ModContext;
-import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Page;
 import dev.xavier.stein.loader.api.Players;
-import dev.xavier.stein.loader.api.Relation;
-import dev.xavier.stein.loader.api.Relations;
 import dev.xavier.stein.loader.api.Server;
 import dev.xavier.stein.loader.api.SteinMod;
+import dev.xavier.stein.loader.api.draw.EntityAppearance;
+import dev.xavier.stein.loader.api.draw.WorldDraw;
+import dev.xavier.stein.loader.api.event.AttackEntity;
+import dev.xavier.stein.loader.api.event.ClientTick;
+import dev.xavier.stein.loader.api.event.EntityDeath;
+import dev.xavier.stein.loader.api.event.EntityHurt;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.GameStarted;
+import dev.xavier.stein.loader.api.event.HealthChanged;
+import dev.xavier.stein.loader.api.event.HudDraw;
+import dev.xavier.stein.loader.api.event.InteractEntity;
+import dev.xavier.stein.loader.api.event.KeyInput;
+import dev.xavier.stein.loader.api.event.NameLabelText;
+import dev.xavier.stein.loader.api.event.PlayerListName;
+import dev.xavier.stein.loader.api.event.ServerJoined;
+import dev.xavier.stein.loader.api.event.WindowClick;
+import dev.xavier.stein.loader.api.event.WindowItems;
+import dev.xavier.stein.loader.api.helpers.Colors;
+import dev.xavier.stein.loader.api.helpers.Gameplay;
+import dev.xavier.stein.loader.api.helpers.PlayerGroups;
+import dev.xavier.stein.loader.api.helpers.Relation;
+import dev.xavier.stein.loader.api.helpers.Relations;
+
+import net.minecraft.util.IChatComponent;
 
 import java.io.File;
 
 /**
- * Combat: Better Sprinting's sprint and BattleChatter's allies, in code of its own.
+ * Combat: allies and enemies, fight automations and fight information.
  *
  * <ul>
  *   <li>Auto Walk (J): walking forward without holding the game's key ({@link AutoWalk}) — a sprint
  *       with the Sprint mod's toggle sprint on (toggle sprint moved there).
  *   <li>Allies: nicks and clans on a list (the Panel, or the Y key aimed at a player; with Shift,
  *       their clan), and the members of my clan (an option, on). What being an ally gives is <b>the
- *       name's color</b>, in the Tab list ({@code onPlayerListName}) and above the head ({@code
- *       onNametag}).
+ *       name's color</b>, in the Tab list (the PlayerListName event) and above the head (the
+ *       NameLabelText event).
  *   <li>Allies (my clan, marked nicks and allied clans) have hits cancelled before they reach the
  *       server and leave the screen with the hide key — disappearing, as ghosts or as if they were
  *       not there, with footprints where they walk ({@link ClanGuard}, {@link PresenceMarker}).
@@ -99,8 +119,82 @@ public final class SteinCombat implements SteinMod {
 
     private File configFile;
 
+    /**
+     * The server turned the whole mod off: its events stop by themselves, the drawing descriptions
+     * registered here check this.
+     */
+    private volatile boolean suspended;
+
+    /** Registers the mod's listeners and drawing descriptions; the rest starts with the game. */
+    public SteinCombat() {
+        Events.on(GameStarted.class, e -> start());
+        Events.on(ServerJoined.class, e -> joined());
+        Events.on(ClientTick.End.class, e -> tick());
+        Events.on(KeyInput.Post.class, e -> keyInput());
+        Events.on(HudDraw.UnderGrid.class, e -> overlay(e.partialTicks()));
+        Events.on(WindowItems.class, e -> windowItems(e.windowId()));
+        Events.on(
+                WindowClick.class,
+                e -> {
+                    if (windowClick(e.slot(), e.mode())) {
+                        e.cancel();
+                    }
+                });
+        Events.on(
+                AttackEntity.class,
+                e -> {
+                    if (attack(e.target())) {
+                        e.cancel();
+                    }
+                });
+        Events.on(
+                InteractEntity.class,
+                e -> {
+                    if (guard.onInteractEntity(e.target())) {
+                        e.cancel();
+                    }
+                });
+        Events.on(EntityHurt.class, e -> hurt(e.entity()));
+        Events.on(EntityDeath.class, e -> died(e.entity()));
+        Events.on(
+                HealthChanged.class,
+                e ->
+                        healthChanged(
+                                e.entity(),
+                                e.oldHealth(),
+                                e.newHealth(),
+                                e.oldAbsorption(),
+                                e.newAbsorption()));
+        Events.on(
+                PlayerListName.class,
+                e -> {
+                    String name = listName(e.info(), e.name());
+                    if (name != null) {
+                        e.name(name);
+                    }
+                });
+        Events.on(
+                NameLabelText.class,
+                e -> {
+                    if (nametag(e.entity(), e.name()) instanceof IChatComponent name) {
+                        e.name(name);
+                    }
+                });
+        EntityAppearance.register(this::appearance);
+        WorldDraw.register(WorldDraw.Layer.AFTER_TRANSLUCENT, this::renderWorld);
+    }
+
     @Override
-    public void afterStartGame() {
+    public void onSuspend() {
+        suspended = true;
+    }
+
+    @Override
+    public void onResume() {
+        suspended = false;
+    }
+
+    private void start() {
         configFile = ctx.configFile();
         config = ConfigFile.load(configFile);
         keys = new CombatKeys(this);
@@ -116,7 +210,7 @@ public final class SteinCombat implements SteinMod {
         // sc_ team, or the bracketed three-letter tag; "" = no group, and the Loader's generic way
         // is
         // not even tried.
-        Players.groupResolver(
+        PlayerGroups.groupResolver(
                 MOD_ID,
                 nick -> {
                     String tag = Clans.of(nick);
@@ -160,8 +254,7 @@ public final class SteinCombat implements SteinMod {
      * fresh every session without anyone pressing anything, and a change of side in the file
      * applies to everyone on the next join.
      */
-    @Override
-    public void onJoinGame() {
+    private void joined() {
         remote.joined();
         targetIntel.joined();
         apply();
@@ -174,8 +267,7 @@ public final class SteinCombat implements SteinMod {
      * The whole inventory arrived from the server: Auto Armor and Auto Refill may be waiting for it
      * in a check.
      */
-    @Override
-    public void onWindowItems(int windowId) {
+    private void windowItems(int windowId) {
         autoArmor.windowItems(windowId);
         autoRefill.windowItems(windowId);
         autoStash.windowItems(windowId);
@@ -185,22 +277,19 @@ public final class SteinCombat implements SteinMod {
     }
 
     /** Item Lock: the drop click on a locked item is cancelled. */
-    @Override
-    public boolean onWindowClick(int windowId, int slot, int button, int mode) {
+    private boolean windowClick(int slot, int mode) {
         return Server.allows("itemLock") && itemLock.onWindowClick(slot, mode);
     }
 
     /** Item Lock: the drop key's presses with a locked item in the hand are eaten. */
-    @Override
-    public void onKeyInput() {
+    private void keyInput() {
         if (Server.allows("itemLock")) {
             itemLock.keyInput();
         }
     }
 
     /** Loot Radar's arrows at the edge of the screen. */
-    @Override
-    public void onOverlay(float partialTicks) {
+    private void overlay(float partialTicks) {
         if (Server.allows("lootRadar")) {
             lootRadar.overlay(partialTicks);
         }
@@ -220,26 +309,22 @@ public final class SteinCombat implements SteinMod {
      * the server hides — where neither the hurt animation nor the health shows it. The effect
      * stays.
      */
-    @Override
-    public boolean onEntityHurt(Object entity) {
+    private void hurt(Object entity) {
         if (entity != Entities.self()) {
             autoclick.targetHurt(entity);
             targetIntel.hurt(entity);
         }
-        return false;
     }
 
     /** The server's death status: the target element shows them dead. */
-    @Override
-    public void onEntityDeath(Object entity) {
+    private void died(Object entity) {
         if (targetHud != null) {
             targetHud.died(entity);
         }
     }
 
     /** The player's health went down: Auto Armor checks whether the worn armor wore. */
-    @Override
-    public void onHealthChanged(
+    private void healthChanged(
             Object entity,
             float oldHealth,
             float newHealth,
@@ -304,13 +389,13 @@ public final class SteinCombat implements SteinMod {
     private void publishColors() {
         boolean on = config.colorNames;
         Relations.setColor(
-                Relation.GROUP, on ? Option.rgb(String.valueOf(config.clanColor)) : 0xFFFFFF);
+                Relation.GROUP, on ? Colors.rgb(String.valueOf(config.clanColor)) : 0xFFFFFF);
         Relations.setColor(
-                Relation.ALLY, on ? Option.rgb(String.valueOf(config.allyColor)) : 0xFFFFFF);
+                Relation.ALLY, on ? Colors.rgb(String.valueOf(config.allyColor)) : 0xFFFFFF);
         Relations.setColor(
-                Relation.ENEMY, on ? Option.rgb(String.valueOf(config.enemyColor)) : 0xFFFFFF);
+                Relation.ENEMY, on ? Colors.rgb(String.valueOf(config.enemyColor)) : 0xFFFFFF);
         Relations.setColor(
-                Relation.NEUTRAL, on ? Option.rgb(String.valueOf(config.neutralColor)) : 0xFFFFFF);
+                Relation.NEUTRAL, on ? Colors.rgb(String.valueOf(config.neutralColor)) : 0xFFFFFF);
         Relations.changed();
     }
 
@@ -318,8 +403,10 @@ public final class SteinCombat implements SteinMod {
      * The Autoclick: each click's time is checked every frame (see {@link Autoclick}); and the
      * hidden allies' footprints.
      */
-    @Override
-    public void onRenderWorld(float partialTicks) {
+    private void renderWorld(float partialTicks) {
+        if (suspended) {
+            return;
+        }
         if (Server.allows("autoclick")) {
             autoclick.frame();
         }
@@ -339,8 +426,7 @@ public final class SteinCombat implements SteinMod {
         return coordinator.ahead(Coordinator.CLICK);
     }
 
-    @Override
-    public void onTickEnd() {
+    private void tick() {
         if (++ticks % 20 == 0) {
             textEpoch++;
         }
@@ -387,8 +473,7 @@ public final class SteinCombat implements SteinMod {
         diagnostics.afterTick();
     }
 
-    @Override
-    public boolean onAttackEntity(Object target) {
+    private boolean attack(Object target) {
         if (guard.onAttackEntity(target)) {
             return true;
         }
@@ -401,35 +486,32 @@ public final class SteinCombat implements SteinMod {
         return false;
     }
 
-    @Override
-    public boolean onInteractEntity(Object target) {
-        return guard.onInteractEntity(target);
+    /**
+     * How an entity looks this frame: hidden or a ghost (the shielded allies, {@link ClanGuard}),
+     * and Armor Gap's glow. A mod before this one that hid the entity keeps it hidden; a ghost is
+     * only made of an entity still fully visible.
+     */
+    private void appearance(Object entity, EntityAppearance out) {
+        if (suspended || out.visibility() == EntityAppearance.Visibility.HIDDEN) {
+            return;
+        }
+        if (guard.onHideEntity(entity)) {
+            out.hidden();
+            return;
+        }
+        if (out.visibility() == EntityAppearance.Visibility.VISIBLE
+                && guard.onGhostEntity(entity)) {
+            out.ghost();
+        }
+        out.tint(armorGap.color(entity, out.tint()));
     }
 
-    @Override
-    public boolean onHideEntity(Object entity) {
-        return guard.onHideEntity(entity);
-    }
-
-    @Override
-    public boolean onGhostEntity(Object entity) {
-        return guard.onGhostEntity(entity);
-    }
-
-    /** Armor Gap's glow. */
-    @Override
-    public int onEntityColor(Object entity, int color) {
-        return armorGap.color(entity, color);
-    }
-
-    @Override
-    public String onPlayerListName(Object playerInfo, String name) {
+    private String listName(Object playerInfo, String name) {
         String nick = config.colorNames ? Players.nickOf(playerInfo) : null;
         return nick == null ? name : teams.paintListName(nick, name);
     }
 
-    @Override
-    public Object onNametag(Object entity, Object name) {
+    private Object nametag(Object entity, Object name) {
         Object ghost = guard.ghostName(entity);
         if (ghost != null) {
             return ghost;

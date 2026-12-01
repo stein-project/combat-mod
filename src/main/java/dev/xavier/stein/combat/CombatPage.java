@@ -812,7 +812,7 @@ final class CombatPage {
                             mod.save();
                         }));
         page.option(
-                new LiveLine(
+                LiveLine.of(
                         tr("steincombat.remoteRefresh"), remote::status, () -> remote.fetch(true)));
         page.restore(
                 () -> {

@@ -8,10 +8,11 @@
 
 package dev.xavier.stein.combat;
 
-import dev.xavier.stein.loader.api.Chat;
 import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Server;
 import dev.xavier.stein.loader.api.Targeting;
+import dev.xavier.stein.loader.api.helpers.ChatText;
+import dev.xavier.stein.loader.api.helpers.Raycast;
 
 /**
  * What Combat does to my clan and to my allies on screen and in a fight. My clan ({@link
@@ -131,14 +132,14 @@ final class ClanGuard {
      * first: the clanmate in front is left out.
      */
     private Object behind(Object clanmate) {
-        Targeting.Ray ray =
-                Targeting.raycast(
-                        Targeting.query()
+        Raycast.Ray ray =
+                Raycast.of(
+                        Raycast.query()
                                 .living()
                                 .cutAtBlock()
                                 .exclude(clanmate)
                                 .exclude(Entities.self()));
-        for (Targeting.Hit hit : ray.hits) {
+        for (Raycast.Hit hit : ray.hits) {
             Object e = hit.entity;
             if (hit.distance >= ray.blockDistance) {
                 break;
@@ -248,7 +249,7 @@ final class ClanGuard {
             }
         }
         if (noName == null) {
-            noName = Chat.text("");
+            noName = ChatText.text("");
         }
         return noName;
     }
@@ -262,7 +263,7 @@ final class ClanGuard {
         char code = CombatApi.code(nick);
         Object[] cached = tagNames.get(nick);
         if (cached == null || !tag.equals(cached[0]) || (char) cached[1] != code) {
-            cached = new Object[] {tag, code, Chat.text("\u00a7" + code + "[" + tag + "]")};
+            cached = new Object[] {tag, code, ChatText.text("\u00a7" + code + "[" + tag + "]")};
             tagNames.put(nick, cached);
         }
         return cached[2];

@@ -13,6 +13,8 @@ import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Lang;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.InventoryHelpers;
+import dev.xavier.stein.loader.api.helpers.VirtualContainer;
 
 /**
  * Auto Refill: when the inventory's armor spares run out (or fall below the target, in constant
@@ -241,7 +243,7 @@ final class AutoRefill {
     }
 
     /**
-     * The server sent a whole window (SteinMod.onWindowItems): the chest's is what the check waited
+     * The server sent a whole window (the WindowItems event): the chest's is what the check waited
      * for.
      */
     void windowItems(int id) {
@@ -326,7 +328,7 @@ final class AutoRefill {
             if (!c.refillShowWindow) {
                 // The chest comes virtual: open on the server, with no screen on the client — not
                 // even a flicker.
-                Inventory.openVirtualNext(3000);
+                VirtualContainer.openNext(3000);
             }
             Chat.send(c.refillCommand.trim());
             log("command sent: " + c.refillCommand.trim());
@@ -340,7 +342,7 @@ final class AutoRefill {
         if (Inventory.isContainerOpen()) {
             if (!c.refillShowWindow && Inventory.isScreenOpen()) {
                 // The virtual one did not take (another way of opening): hide it.
-                Inventory.hideContainerScreen();
+                VirtualContainer.hideScreen();
             }
             log(
                     "chest open: "
@@ -361,7 +363,7 @@ final class AutoRefill {
             bagFull = false;
             depositBlocked = false;
         } else if (--timer <= 0) {
-            Inventory.openVirtualNext(0);
+            VirtualContainer.openNext(0);
             log(
                     "the chest did not open (window "
                             + Inventory.windowId()
@@ -607,7 +609,7 @@ final class AutoRefill {
         boolean ok =
                 Inventory.cursor() == null
                         && got != null
-                        && Inventory.armorPiece(got) == piece
+                        && InventoryHelpers.armorPiece(got) == piece
                         && (AutoArmor.usable(got, piece, r) || c().refillUseWorn);
         if (ok) {
             moved++;
@@ -785,7 +787,7 @@ final class AutoRefill {
         int n = 0;
         for (int i = 0; i < Inventory.SIZE; i++) {
             Object s = Inventory.stack(i);
-            if (s != null && Inventory.armorPiece(s) >= 0) {
+            if (s != null && InventoryHelpers.armorPiece(s) >= 0) {
                 n++;
             }
         }

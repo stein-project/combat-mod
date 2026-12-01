@@ -9,11 +9,12 @@
 package dev.xavier.stein.combat;
 
 import dev.xavier.stein.loader.api.Entities;
-import dev.xavier.stein.loader.api.Option;
-import dev.xavier.stein.loader.api.Relation;
-import dev.xavier.stein.loader.api.Relations;
 import dev.xavier.stein.loader.api.Stacks;
 import dev.xavier.stein.loader.api.WorldRender;
+import dev.xavier.stein.loader.api.helpers.Colors;
+import dev.xavier.stein.loader.api.helpers.Relation;
+import dev.xavier.stein.loader.api.helpers.Relations;
+import dev.xavier.stein.loader.api.helpers.WorldRenderHelpers;
 
 import net.minecraft.entity.EntityLivingBase;
 
@@ -139,7 +140,7 @@ final class ArmorGap {
         return false;
     }
 
-    /** The tint for this entity this frame (the Loader's onEntityColor): pulsing, if marked. */
+    /** The tint for this entity this frame (the EntityAppearance tint): pulsing, if marked. */
     int color(Object entity, int color) {
         if (count == 0
                 || color != 0
@@ -169,11 +170,11 @@ final class ArmorGap {
             () -> {
                 int argb = 0xFF000000 | rgb();
                 for (int i = 0; i < count; i++) {
-                    WorldRender.entityOutline(marked[i], 0.03, argb);
+                    WorldRenderHelpers.entityOutline(marked[i], 0.03, argb);
                 }
             };
 
     private int rgb() {
-        return Option.rgb(String.valueOf(mod.config.armorGapColor)) & 0xFFFFFF;
+        return Colors.rgb(String.valueOf(mod.config.armorGapColor)) & 0xFFFFFF;
     }
 }

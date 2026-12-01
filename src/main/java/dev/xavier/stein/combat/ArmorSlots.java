@@ -10,6 +10,7 @@ package dev.xavier.stein.combat;
 
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.InventoryHelpers;
 
 import java.util.Arrays;
 
@@ -84,7 +85,7 @@ final class ArmorSlots {
         int any = -1;
         for (int i = 0; i < Inventory.ARMOR_START; i++) {
             Object s = Inventory.stack(i);
-            int p = s == null ? -1 : Inventory.armorPiece(s);
+            int p = s == null ? -1 : InventoryHelpers.armorPiece(s);
             if (p < 0 || !Stacks.isDamageable(s)) {
                 continue;
             }
@@ -108,7 +109,7 @@ final class ArmorSlots {
         for (int i = 0; i < Inventory.ARMOR_START; i++) {
             Object s = Inventory.stack(i);
             if (s != null
-                    && Inventory.armorPiece(s) == piece
+                    && InventoryHelpers.armorPiece(s) == piece
                     && Stacks.isDamageable(s)
                     && Stacks.maxDamage(s) - Stacks.damage(s) <= r.threshold) {
                 return i;
@@ -121,7 +122,7 @@ final class ArmorSlots {
     static int anyOf(int piece) {
         for (int i = 0; i < Inventory.ARMOR_START; i++) {
             Object s = Inventory.stack(i);
-            if (s != null && Inventory.armorPiece(s) == piece) {
+            if (s != null && InventoryHelpers.armorPiece(s) == piece) {
                 return i;
             }
         }
@@ -138,7 +139,7 @@ final class ArmorSlots {
         for (int slot = 0; slot < Inventory.containerSize(); slot++) {
             Object s = Inventory.slotStack(slot);
             if (s == null
-                    || Inventory.armorPiece(s) != piece
+                    || InventoryHelpers.armorPiece(s) != piece
                     || !r.unenchanted && !Stacks.isEnchanted(s)) {
                 continue;
             }
@@ -169,7 +170,7 @@ final class ArmorSlots {
         int combat = -1;
         for (int i = Inventory.MAIN_START; i < Inventory.ARMOR_START; i++) {
             Object s = Inventory.stack(i);
-            if (s == null || Inventory.armorPiece(s) >= 0) {
+            if (s == null || InventoryHelpers.armorPiece(s) >= 0) {
                 continue;
             }
             if (!isCombatItem(s)) {

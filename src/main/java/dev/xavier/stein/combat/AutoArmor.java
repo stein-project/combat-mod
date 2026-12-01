@@ -12,6 +12,7 @@ import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Lang;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.InventoryHelpers;
 
 import java.util.Arrays;
 
@@ -207,8 +208,8 @@ final class AutoArmor {
     }
 
     /**
-     * The server sent a whole window (SteinMod.onWindowItems): the inventory one is what the
-     * request waited for.
+     * The server sent a whole window (the WindowItems event): the inventory one is what the request
+     * waited for.
      */
     void windowItems(int windowId) {
         if (windowId == 0 && awaitUntil >= 0 && --outstanding <= 0) {
@@ -409,12 +410,12 @@ final class AutoArmor {
      */
     private static boolean dropCursor() {
         Object held = Inventory.cursor();
-        int piece = Inventory.armorPiece(held);
+        int piece = InventoryHelpers.armorPiece(held);
         if (piece >= 0 && Inventory.armor(piece) == null) {
             int to = Inventory.slotOf(Inventory.ARMOR_START + piece);
             return to >= 0 && Inventory.pickup(to);
         }
-        int free = Inventory.firstEmpty();
+        int free = InventoryHelpers.firstEmpty();
         return free >= 0 && Inventory.pickup(Inventory.slotOf(free));
     }
 
@@ -562,7 +563,7 @@ final class AutoArmor {
      */
     static boolean usable(Object s, int piece, Rule r) {
         if (s == null
-                || Inventory.armorPiece(s) != piece
+                || InventoryHelpers.armorPiece(s) != piece
                 || !r.unenchanted && !Stacks.isEnchanted(s)) {
             return false;
         }
@@ -609,7 +610,7 @@ final class AutoArmor {
         if (index < Inventory.MAIN_START && !alt) {
             return Inventory.swapHotbar(to, index);
         }
-        return Inventory.cursor() == null && Inventory.equip(index);
+        return Inventory.cursor() == null && InventoryHelpers.equip(index);
     }
 
     /**
@@ -631,7 +632,7 @@ final class AutoArmor {
             int i = n < bag ? Inventory.MAIN_START + n : n - bag;
             Object s = Inventory.stack(i);
             if (s == null
-                    || Inventory.armorPiece(s) != piece
+                    || InventoryHelpers.armorPiece(s) != piece
                     || !r.unenchanted && !Stacks.isEnchanted(s)) {
                 continue;
             }
@@ -672,7 +673,7 @@ final class AutoArmor {
                 Stacks.enchantLevel(s, FIRE_PROTECTION)
                         + Stacks.enchantLevel(s, BLAST_PROTECTION)
                         + Stacks.enchantLevel(s, PROJECTILE_PROTECTION);
-        return Inventory.armorValue(s) * 1000L
+        return InventoryHelpers.armorValue(s) * 1000L
                 + epf * 1000L
                 + special * 250L
                 + Stacks.enchantLevel(s, UNBREAKING) * 120L;

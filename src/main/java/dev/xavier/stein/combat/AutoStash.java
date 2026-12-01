@@ -13,6 +13,8 @@ import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Lang;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.InventoryHelpers;
+import dev.xavier.stein.loader.api.helpers.VirtualContainer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -177,7 +179,7 @@ final class AutoStash {
             takeOffWorn(c);
         }
         if (!c.stashShowWindow) {
-            Inventory.openVirtualNext(3000);
+            VirtualContainer.openNext(3000);
         }
         Chat.send(c.stashCommand.trim());
         log("command sent: " + c.stashCommand.trim());
@@ -190,11 +192,11 @@ final class AutoStash {
     private void waiting(CombatConfig c) {
         if (Inventory.isContainerOpen()) {
             if (!c.stashShowWindow && Inventory.isScreenOpen()) {
-                Inventory.hideContainerScreen();
+                VirtualContainer.hideScreen();
             }
             startWorking(Inventory.windowId());
         } else if (--timer <= 0) {
-            Inventory.openVirtualNext(0);
+            VirtualContainer.openNext(0);
             log("the chest did not open");
             Say.actionBar(Lang.tr("steincombat.stash.noChest"));
             state = State.IDLE;
@@ -371,7 +373,7 @@ final class AutoStash {
             if (i < Inventory.MAIN_START && (!c.stashHotbar || c.stashKeepHeld && i == held)) {
                 continue;
             }
-            int piece = Inventory.armorPiece(s);
+            int piece = InventoryHelpers.armorPiece(s);
             if (piece >= 0 && spareKept[piece] == i) {
                 continue;
             }
@@ -394,7 +396,7 @@ final class AutoStash {
         long bestScore = 0;
         for (int i = 0; i < Inventory.ARMOR_START; i++) {
             Object s = Inventory.stack(i);
-            if (s == null || Inventory.armorPiece(s) != piece) {
+            if (s == null || InventoryHelpers.armorPiece(s) != piece) {
                 continue;
             }
             long score =
@@ -426,7 +428,7 @@ final class AutoStash {
         for (int piece = 0; piece < 4; piece++) {
             if (Valuables.isValuable(c, Inventory.armor(piece))
                     && ArmorSlots.freeSlot() >= 0
-                    && Inventory.unequip(piece)) {
+                    && InventoryHelpers.unequip(piece)) {
                 log("took off piece " + piece);
             }
         }

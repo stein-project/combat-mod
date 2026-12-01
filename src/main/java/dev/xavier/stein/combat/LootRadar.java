@@ -12,10 +12,10 @@ import dev.xavier.stein.loader.api.Blend;
 import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Game;
 import dev.xavier.stein.loader.api.Lang;
-import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Render;
 import dev.xavier.stein.loader.api.Stacks;
 import dev.xavier.stein.loader.api.WorldRender;
+import dev.xavier.stein.loader.api.helpers.Colors;
 
 import java.util.List;
 
@@ -156,7 +156,7 @@ final class LootRadar {
             drawZ = Entities.z(it.entity, partialTicks);
             // fainter the farther, never so faint it is lost
             float a = (float) Math.max(0.35, 1 - d / c.radarDistance * 0.65);
-            drawColor = Render.alpha(0xFF000000 | Option.rgb(String.valueOf(it.rule.color)), a);
+            drawColor = Colors.alpha(0xFF000000 | Colors.rgb(String.valueOf(it.rule.color)), a);
             switch (it.rule.style) {
                 case Valuables.BEACON -> WorldRender.blend(Blend.ADDITIVE, beamThroughWalls);
                 case Valuables.MARKER -> {
@@ -199,7 +199,7 @@ final class LootRadar {
             float uy = (float) -Math.cos(t);
             float px = sx + ux * radius;
             float py = sy + uy * radius;
-            int color = 0xFF000000 | Option.rgb(String.valueOf(it.rule.color));
+            int color = 0xFF000000 | Colors.rgb(String.valueOf(it.rule.color));
             // a small triangle pointing out from the center
             float tip = 6F;
             float half = 4F;

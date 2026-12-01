@@ -16,25 +16,23 @@ import java.util.function.Supplier;
  * A Panel row with live text: the label on the left, whatever {@code value} says at the moment on
  * the right, and the click runs {@code run}. It is "Refresh now", which must show the fetch's
  * status while it runs — {@link Option#action} keeps a fixed text, chosen when the page was built.
+ *
+ * <p>The Loader API has no live-text button (and {@link Option} cannot be subclassed any more): a
+ * one-value {@link Option#cycle} whose only name is refreshed each time the Panel reads it.
  */
-final class LiveLine extends Option {
+final class LiveLine {
 
-    private final Supplier<String> value;
-    private final Runnable run;
+    private LiveLine() {}
 
-    LiveLine(String label, Supplier<String> value, Runnable run) {
-        super(label);
-        this.value = value;
-        this.run = run;
-    }
-
-    @Override
-    public String value() {
-        return value.get();
-    }
-
-    @Override
-    public void click(boolean forward) {
-        run.run();
+    static Option of(String label, Supplier<String> value, Runnable run) {
+        String[] names = {""};
+        return Option.cycle(
+                label,
+                names,
+                () -> {
+                    names[0] = value.get();
+                    return 0;
+                },
+                i -> run.run());
     }
 }
