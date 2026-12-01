@@ -119,12 +119,6 @@ public final class SteinCombat implements SteinMod {
 
     private File configFile;
 
-    /**
-     * The server turned the whole mod off: its events stop by themselves, the drawing descriptions
-     * registered here check this.
-     */
-    private volatile boolean suspended;
-
     /** Registers the mod's listeners and drawing descriptions; the rest starts with the game. */
     public SteinCombat() {
         Events.on(GameStarted.class, e -> start());
@@ -182,16 +176,6 @@ public final class SteinCombat implements SteinMod {
                 });
         EntityAppearance.register(this::appearance);
         WorldDraw.register(WorldDraw.Layer.AFTER_TRANSLUCENT, this::renderWorld);
-    }
-
-    @Override
-    public void onSuspend() {
-        suspended = true;
-    }
-
-    @Override
-    public void onResume() {
-        suspended = false;
     }
 
     private void start() {
@@ -404,9 +388,6 @@ public final class SteinCombat implements SteinMod {
      * hidden allies' footprints.
      */
     private void renderWorld(float partialTicks) {
-        if (suspended) {
-            return;
-        }
         if (Server.allows("autoclick")) {
             autoclick.frame();
         }
@@ -492,7 +473,7 @@ public final class SteinCombat implements SteinMod {
      * only made of an entity still fully visible.
      */
     private void appearance(Object entity, EntityAppearance out) {
-        if (suspended || out.visibility() == EntityAppearance.Visibility.HIDDEN) {
+        if (out.visibility() == EntityAppearance.Visibility.HIDDEN) {
             return;
         }
         if (guard.onHideEntity(entity)) {

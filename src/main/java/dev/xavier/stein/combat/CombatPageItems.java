@@ -63,7 +63,7 @@ final class CombatPageItems {
         p.section(tr("steincombat.section.valuables"));
         // first, so the closed section's summary says how many rules there are
         p.option(
-                LiveLine.of(
+                Option.action(
                         tr("steincombat.valuables.rules"),
                         () -> Lang.tr("steincombat.valuables.count", c.valuables.size()),
                         () -> {}));
@@ -175,7 +175,7 @@ final class CombatPageItems {
                         keys.autoTrash,
                         "autoTrash"));
         p.option(
-                LiveLine.of(
+                Option.action(
                         tr("steincombat.trash.items"),
                         () -> Lang.tr("steincombat.trash.count", c.trashItems.size()),
                         () -> {}));
