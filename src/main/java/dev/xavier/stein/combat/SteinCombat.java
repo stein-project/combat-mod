@@ -90,6 +90,13 @@ public final class SteinCombat implements SteinMod {
     int textEpoch;
 
     private int ticks;
+
+    /**
+     * What No Hit Delay was last set to on the game: 1 on, 0 off, -1 not set yet (start, back from
+     * a suspension, a new world), so the switch is set again on the next tick.
+     */
+    private int noHitDelaySet = -1;
+
     final Teams teams = new Teams(this);
     final AutoWalk autoWalk = new AutoWalk();
     final ClanGuard guard = new ClanGuard(this);
@@ -239,6 +246,7 @@ public final class SteinCombat implements SteinMod {
      * applies to everyone on the next join.
      */
     private void joined() {
+        noHitDelaySet = -1;
         remote.joined();
         targetIntel.joined();
         apply();
@@ -449,8 +457,13 @@ public final class SteinCombat implements SteinMod {
         if (Server.allows("autoclick")) {
             autoclick.tick();
         }
-        // Each tick: a server can take it away, and give it back, at any moment.
-        Gameplay.setNoHitDelay(config.noHitDelay && Server.allows("noHitDelay"));
+        // Checked each tick (a server can take it away, and give it back, at any moment), set on
+        // the game only when it changes.
+        int noHitDelay = config.noHitDelay && Server.allows("noHitDelay") ? 1 : 0;
+        if (noHitDelay != noHitDelaySet) {
+            noHitDelaySet = noHitDelay;
+            Gameplay.setNoHitDelay(noHitDelay == 1);
+        }
         diagnostics.afterTick();
     }
 
@@ -501,6 +514,12 @@ public final class SteinCombat implements SteinMod {
             return name;
         }
         return teams.paintNametag(Entities.name(entity), name);
+    }
+
+    /** Back from a suspension: No Hit Delay is set on the game again on the next tick. */
+    @Override
+    public void onResume() {
+        noHitDelaySet = -1;
     }
 
     @Override
