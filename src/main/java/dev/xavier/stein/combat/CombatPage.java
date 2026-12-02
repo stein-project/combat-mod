@@ -51,7 +51,6 @@ final class CombatPage {
         page.icon("combat");
         combat(page);
         ArmorGapPage.fill(mod, this, page);
-        movement(page);
         team(page);
         autoArmor(page);
         autoRefill(page);
@@ -143,24 +142,6 @@ final class CombatPage {
                     mod.save();
                     keys.noHitDelay.setKey(Keys.KEY_NONE);
                     keys.autoclick.setKey(Keys.KEY_NONE);
-                });
-    }
-
-    /** Movement: walking (toggle sprint moved to the Sprint mod). */
-    private void movement(Page page) {
-        page.section(tr("steincombat.section.movement"));
-        // Auto Walk: its key (J) starts and stops it; with Sprint's toggle sprint on, it sprints.
-        AutoWalk walk = mod.autoWalk;
-        page.option(
-                feature(
-                        "steincombat.autoWalk",
-                        () -> walk.on,
-                        v -> walk.on = v,
-                        keys.autoWalk,
-                        "autoWalk"));
-        page.restore(
-                () -> {
-                    keys.autoWalk.setKey(Keys.KEY_J);
                 });
     }
 
@@ -266,7 +247,8 @@ final class CombatPage {
                                 INDENT + INDENT + INDENT + tr("steincombat.markerStyle"),
                                 new String[] {
                                     tr("steincombat.markerStyle.footprints"),
-                                    tr("steincombat.markerStyle.square")
+                                    tr("steincombat.markerStyle.square"),
+                                    tr("steincombat.markerStyle.circle")
                                 },
                                 () -> c.markerStyle,
                                 i -> {
@@ -274,12 +256,52 @@ final class CombatPage {
                                     mod.save();
                                 })
                         .visibleWhen(() -> clanGone.getAsBoolean() && c.presenceMarker));
+        BooleanSupplier marker = () -> clanGone.getAsBoolean() && c.presenceMarker;
         page.option(
-                toggle(
-                                INDENT + INDENT + INDENT + tr("steincombat.markerColored"),
-                                () -> c.markerColored,
-                                v -> c.markerColored = v)
-                        .visibleWhen(() -> clanGone.getAsBoolean() && c.presenceMarker));
+                Option.cycle(
+                                INDENT + INDENT + INDENT + tr("steincombat.markerColor"),
+                                new String[] {
+                                    tr("steincombat.markerColor.relation"),
+                                    tr("steincombat.markerColor.black"),
+                                    tr("steincombat.markerColor.custom")
+                                },
+                                () -> c.markerColorMode,
+                                i -> {
+                                    c.markerColorMode = i;
+                                    c.markerColored = i != CombatConfig.MARKER_BLACK;
+                                    mod.save();
+                                })
+                        .visibleWhen(marker));
+        page.option(
+                Option.color(
+                                INDENT
+                                        + INDENT
+                                        + INDENT
+                                        + INDENT
+                                        + tr("steincombat.markerColor.pick"),
+                                () -> String.valueOf(c.markerColor),
+                                v -> {
+                                    c.markerColor = v.isEmpty() ? 'b' : v.charAt(0);
+                                    mod.save();
+                                })
+                        .visibleWhen(
+                                () ->
+                                        marker.getAsBoolean()
+                                                && c.markerColorMode
+                                                        == CombatConfig.MARKER_CUSTOM));
+        page.option(
+                Option.slider(
+                                INDENT + INDENT + INDENT + tr("steincombat.markerOpacity"),
+                                10,
+                                100,
+                                5,
+                                () -> c.markerOpacity,
+                                v -> {
+                                    c.markerOpacity = (int) Math.round(v);
+                                    mod.save();
+                                },
+                                v -> Math.round(v) + "%")
+                        .visibleWhen(marker));
         // The allies in the Fight View: ghosts that still take every hit, or as they are.
         page.option(
                 Option.cycle(
@@ -311,6 +333,16 @@ final class CombatPage {
                             c.ghostArmored = i == 1;
                             mod.save();
                         }));
+        // The same, on a key of its own, without the Fight View (only how they look: ghosts still
+        // take every hit).
+        page.option(
+                feature(
+                                "steincombat.armoredGhosts",
+                                () -> guard.armoredKey,
+                                v -> guard.armoredKey = v,
+                                keys.armoredGhosts,
+                                "armoredGhosts")
+                        .describe(tr("steincombat.armoredGhosts.desc")));
         page.restore(
                 () -> {
                     CombatConfig d = new CombatConfig();
@@ -322,12 +354,16 @@ final class CombatPage {
                     c.presenceMarker = d.presenceMarker;
                     c.markerStyle = d.markerStyle;
                     c.markerColored = d.markerColored;
+                    c.markerColorMode = d.markerColorMode;
+                    c.markerColor = d.markerColor;
+                    c.markerOpacity = d.markerOpacity;
                     c.ghostAllies = d.ghostAllies;
                     c.allyGhostName = d.allyGhostName;
                     c.ghostArmored = d.ghostArmored;
                     mod.save();
                     keys.clanProtect.setKey(Keys.KEY_NONE);
                     keys.hide.setKey(Keys.KEY_H);
+                    keys.armoredGhosts.setKey(Keys.KEY_NONE);
                 });
     }
 
@@ -868,6 +904,7 @@ final class CombatPage {
                         c.allies.clear();
                         c.allyClans.clear();
                         mod.save();
+                        keys.ally.setKey(Keys.KEY_Y);
                     });
         }
         page.section(tr("steincombat.enemiesShort"));
@@ -906,6 +943,7 @@ final class CombatPage {
                         c.enemies.clear();
                         c.enemyClans.clear();
                         mod.save();
+                        keys.enemy.setKey(Keys.KEY_U);
                     });
         }
     }

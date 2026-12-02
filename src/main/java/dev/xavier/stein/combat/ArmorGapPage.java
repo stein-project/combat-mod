@@ -52,21 +52,22 @@ final class ArmorGapPage {
                         v -> String.valueOf(Math.round(v))));
         p.option(
                 Option.slider(
-                        INDENT + tr("steincombat.armorGap.protection"),
-                        0,
-                        5,
-                        1,
-                        () -> c.armorGapProtection,
-                        v -> {
-                            c.armorGapProtection = (int) Math.round(v);
-                            mod.save();
-                        },
-                        v ->
-                                Math.round(v) == 0
-                                        ? tr("steincombat.armorGap.protection.never")
-                                        : Lang.tr(
-                                                "steincombat.armorGap.protection.level",
-                                                Math.round(v))));
+                                INDENT + tr("steincombat.armorGap.protection"),
+                                0,
+                                5,
+                                1,
+                                () -> c.armorGapProtection,
+                                v -> {
+                                    c.armorGapProtection = (int) Math.round(v);
+                                    mod.save();
+                                },
+                                v ->
+                                        Math.round(v) == 0
+                                                ? tr("steincombat.armorGap.protection.never")
+                                                : Lang.tr(
+                                                        "steincombat.armorGap.protection.level",
+                                                        Math.round(v)))
+                        .describe(tr("steincombat.armorGap.protection.desc")));
         p.option(
                 Option.cycle(
                         INDENT + tr("steincombat.armorGap.style"),
@@ -85,7 +86,7 @@ final class ArmorGapPage {
                         INDENT + tr("steincombat.armorGap.color"),
                         () -> String.valueOf(c.armorGapColor),
                         v -> {
-                            c.armorGapColor = v.isEmpty() ? '6' : v.charAt(0);
+                            c.armorGapColor = v.isEmpty() ? 'd' : v.charAt(0);
                             mod.save();
                         }));
         p.option(

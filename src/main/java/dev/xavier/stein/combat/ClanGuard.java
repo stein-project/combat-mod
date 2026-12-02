@@ -54,6 +54,13 @@ final class ClanGuard {
      */
     boolean hiding;
 
+    /**
+     * The "fully armored become ghosts" key is on: on its own, without the Fight View (which has
+     * the same choice inside it, {@link CombatConfig#ghostArmored}). Not saved: it starts off every
+     * session, like the Fight View. Only how they look: every ghost still takes every hit.
+     */
+    boolean armoredKey;
+
     /** Sending the hit that goes through a clanmate (see {@link #behind}). */
     private boolean hittingThrough;
 
@@ -198,28 +205,38 @@ final class ClanGuard {
      * still takes every hit.
      */
     boolean onGhostEntity(Object entity) {
-        if (!hiding || !Entities.isPlayer(entity) || entity == Entities.self()) {
+        if (!hiding && !armoredKey || !Entities.isPlayer(entity) || entity == Entities.self()) {
             return false;
         }
         String nick = Entities.name(entity);
         if (mod.teams.isClanmate(nick)) {
-            return !mod.config.clanInView && mod.config.hideStyle == GHOST;
+            return hiding && !mod.config.clanInView && mod.config.hideStyle == GHOST;
         }
         if (mod.teams.isAlly(nick)) {
-            return mod.config.ghostAllies;
+            return hiding && mod.config.ghostAllies;
         }
         return armoredGhost(entity);
     }
 
     /**
+     * "Fully armored become ghosts" is in effect: the Fight View on with that choice, or the key of
+     * its own.
+     */
+    boolean armoredGhosts() {
+        return hiding && mod.config.ghostArmored || armoredKey;
+    }
+
+    /**
      * Anyone else (enemy or neutral) wearing all their armor — whoever Armor Gap does not mark:
-     * missing no piece, protected enough, or out of its range — as a ghost, with "Fully armored"
-     * on. Where the server does not allow Armor Gap, nobody: it would tell the same thing.
+     * missing no piece, protected enough, or out of its range — as a ghost, with "Fully armored" on
+     * (in the Fight View or by its own key). The server's NPCs (not in the Tab list) stay as they
+     * are. Where the server does not allow Armor Gap, nobody: it would tell the same thing.
      */
     private boolean armoredGhost(Object entity) {
-        return mod.config.ghostArmored
+        return armoredGhosts()
                 && Server.allows("armorGap")
-                && !mod.armorGap.isMarked(entity);
+                && !mod.armorGap.isMarked(entity)
+                && !mod.armorGap.isNpc(entity);
     }
 
     /**

@@ -93,6 +93,9 @@ final class ConfigFile {
         if (o.has("legacySprintKey")) {
             c.legacySprintKey = o.get("legacySprintKey").getAsInt();
         }
+        if (o.has("legacyAutoWalkKey")) {
+            c.legacyAutoWalkKey = o.get("legacyAutoWalkKey").getAsInt();
+        }
         c.protectAllies = bool(o, "protectAllies", c.protectAllies);
         if (o.has("hideStyle")) {
             c.hideStyle = clamp(o.get("hideStyle").getAsInt(), 0, ClanGuard.GONE);
@@ -109,9 +112,23 @@ final class ConfigFile {
                 o.has("allyGhostName") ? clamp(o.get("allyGhostName").getAsInt(), 0, 2) : names;
         c.presenceMarker = bool(o, "presenceMarker", c.presenceMarker);
         if (o.has("markerStyle")) {
-            c.markerStyle = clamp(o.get("markerStyle").getAsInt(), 0, PresenceMarker.SQUARE);
+            c.markerStyle = clamp(o.get("markerStyle").getAsInt(), 0, PresenceMarker.CIRCLE);
         }
         c.markerColored = bool(o, "markerColored", c.markerColored);
+        // Files from before the color choice start it from the old switch (off was black).
+        c.markerColorMode =
+                o.has("markerColorMode")
+                        ? clamp(
+                                o.get("markerColorMode").getAsInt(),
+                                CombatConfig.MARKER_RELATION,
+                                CombatConfig.MARKER_CUSTOM)
+                        : c.markerColored
+                                ? CombatConfig.MARKER_RELATION
+                                : CombatConfig.MARKER_BLACK;
+        c.markerColor = color(o, "markerColor", c.markerColor);
+        if (o.has("markerOpacity")) {
+            c.markerOpacity = clamp(o.get("markerOpacity").getAsInt(), 10, 100);
+        }
         c.colorNames = bool(o, "colorNames", bool(o, "colorAllies", c.colorNames));
         // A file from before the four colors (it only had "allyColor", used for allies and for my
         // clan): the new colors all start at the default, otherwise the green from there would
@@ -232,6 +249,9 @@ final class ConfigFile {
         if (c.legacySprintKey != null) {
             o.addProperty("legacySprintKey", c.legacySprintKey);
         }
+        if (c.legacyAutoWalkKey != null) {
+            o.addProperty("legacyAutoWalkKey", c.legacyAutoWalkKey);
+        }
         o.addProperty("protectAllies", c.protectAllies);
         o.addProperty("hideStyle", c.hideStyle);
         o.addProperty("ghostAllies", c.ghostAllies);
@@ -242,7 +262,10 @@ final class ConfigFile {
         o.addProperty("allyGhostName", c.allyGhostName);
         o.addProperty("presenceMarker", c.presenceMarker);
         o.addProperty("markerStyle", c.markerStyle);
-        o.addProperty("markerColored", c.markerColored);
+        o.addProperty("markerColored", c.markerColorMode != CombatConfig.MARKER_BLACK);
+        o.addProperty("markerColorMode", c.markerColorMode);
+        o.addProperty("markerColor", String.valueOf(c.markerColor));
+        o.addProperty("markerOpacity", c.markerOpacity);
         o.addProperty("colorNames", c.colorNames);
         o.addProperty("clanColor", String.valueOf(c.clanColor));
         o.addProperty("allyColor", String.valueOf(c.allyColor));

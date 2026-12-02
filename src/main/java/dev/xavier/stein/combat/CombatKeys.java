@@ -22,10 +22,12 @@ final class CombatKeys {
 
     private final SteinCombat mod;
 
-    final Keys.Binding autoWalk;
     final Keys.Binding ally;
     final Keys.Binding enemy;
     final Keys.Binding hide;
+
+    /** "Fully armored become ghosts" on its own, apart from the Fight View (no key by default). */
+    final Keys.Binding armoredGhosts;
 
     // Each fight feature's on/off (no key by default: the player picks one in the Panel).
     final Keys.Binding noHitDelay;
@@ -49,10 +51,10 @@ final class CombatKeys {
     /** Registers the bindings with the game; in afterStartGame. */
     CombatKeys(SteinCombat mod) {
         this.mod = mod;
-        autoWalk = Keys.bind("key.steincombat.autoWalk", Keys.KEY_J, CATEGORY);
         ally = Keys.bind("key.steincombat.ally", Keys.KEY_Y, CATEGORY);
         enemy = Keys.bind("key.steincombat.enemy", Keys.KEY_U, CATEGORY);
         hide = Keys.bind("key.steincombat.hide", Keys.KEY_H, CATEGORY);
+        armoredGhosts = Keys.bind("key.steincombat.armoredGhosts", Keys.KEY_NONE, CATEGORY);
         noHitDelay = Keys.bind("key.steincombat.noHitDelay", Keys.KEY_NONE, CATEGORY);
         clanProtect = Keys.bind("key.steincombat.clanProtect", Keys.KEY_NONE, CATEGORY);
         autoArmor = Keys.bind("key.steincombat.autoArmor", Keys.KEY_NONE, CATEGORY);
@@ -71,13 +73,6 @@ final class CombatKeys {
     /** Every tick: the presses since the last one, in order. */
     void handle() {
         CombatConfig c = mod.config;
-        while (autoWalk.consumeClick()) {
-            mod.autoWalk.toggle();
-            Say.actionBar(
-                    Lang.tr(
-                            mod.autoWalk.on ? "steincombat.featureOn" : "steincombat.featureOff",
-                            Lang.tr("steincombat.autoWalk")));
-        }
         while (ally.consumeClick()) {
             mod.marks.allyAtCrosshair();
         }
@@ -87,6 +82,14 @@ final class CombatKeys {
         while (hide.consumeClick()) {
             mod.guard.hiding = !mod.guard.hiding;
             Say.chat(Lang.tr(mod.guard.hiding ? "steincombat.hideOn" : "steincombat.hideOff"));
+        }
+        while (armoredGhosts.consumeClick()) {
+            mod.guard.armoredKey = !mod.guard.armoredKey;
+            Say.chat(
+                    Lang.tr(
+                            mod.guard.armoredKey
+                                    ? "steincombat.armoredGhostsOn"
+                                    : "steincombat.armoredGhostsOff"));
         }
         while (noHitDelay.consumeClick()) {
             c.noHitDelay = !c.noHitDelay;

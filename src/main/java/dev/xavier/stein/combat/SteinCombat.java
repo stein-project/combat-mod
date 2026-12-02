@@ -48,8 +48,6 @@ import java.io.File;
  * Combat: allies and enemies, fight automations and fight information.
  *
  * <ul>
- *   <li>Auto Walk (J): walking forward without holding the game's key ({@link AutoWalk}) — a sprint
- *       with the Sprint mod's toggle sprint on (toggle sprint moved there).
  *   <li>Allies: nicks and clans on a list (the Panel, or the Y key aimed at a player; with Shift,
  *       their clan), and the members of my clan (an option, on). What being an ally gives is <b>the
  *       name's color</b>, in the Tab list (the PlayerListName event) and above the head (the
@@ -98,7 +96,6 @@ public final class SteinCombat implements SteinMod {
     private int noHitDelaySet = -1;
 
     final Teams teams = new Teams(this);
-    final AutoWalk autoWalk = new AutoWalk();
     final ClanGuard guard = new ClanGuard(this);
     final RemoteList remote = new RemoteList(this);
     final Marks marks = new Marks(this);
@@ -451,7 +448,6 @@ public final class SteinCombat implements SteinMod {
         if (Server.allows("supplyForecast")) {
             supplies.tick();
         }
-        autoWalk.tick(Server.allows("autoWalk"));
         marker.tick();
         armorGap.tick(Server.allows("armorGap"));
         if (Server.allows("autoclick")) {
@@ -497,7 +493,12 @@ public final class SteinCombat implements SteinMod {
                 && guard.onGhostEntity(entity)) {
             out.ghost();
         }
-        out.tint(armorGap.color(entity, out.tint()));
+        int tint = out.tint();
+        int gap = armorGap.color(entity, tint);
+        if (gap != tint) {
+            // Armor Gap's glow stays while the player is red from a hit (mixed over the red).
+            out.tint(gap).tintOverDamage();
+        }
     }
 
     private String listName(Object playerInfo, String name) {

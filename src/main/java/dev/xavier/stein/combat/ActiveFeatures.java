@@ -101,7 +101,7 @@ final class ActiveFeatures implements HudElement {
         }
         if (want.isEmpty() && preview) {
             want.add(Features.ALL.get(0));
-            want.add(Features.byId("autoWalk"));
+            want.add(Features.byId("hiddenAllies"));
         }
         animate(step);
         rows.clear();

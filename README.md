@@ -11,9 +11,10 @@ one of them (`features` in `steinmod.json`).
   clan as allies, name colors by relation in the Tab list and above heads, and the lists from a JSON file at a URL
   (one per clan, with per-server sections). Hits on your clan are cancelled (and can go through to whoever is
   behind), and a key hides it from the screen: it disappears, becomes ghosts that hits go through, or is gone as if
-  it were not there, with footprints or a square on the ground where they are. Other allies are never protected
+  it were not there, with footprints, a square or a circle on the ground where they are. Other allies are never protected
   nor hidden: with the same key they can become ghosts, and they still take every hit.
-- **Combat and movement**: No Hit Delay, Autoclick, toggle sprint and Auto Walk.
+- **Combat**: No Hit Delay, Autoclick (its W-tap uses the Sprint mod's toggle sprint) and Armor Gap. Toggle sprint
+  and Auto Walk live in the Sprint mod.
 - **Target**: head, name, distance, health, armor and held item of whoever you are fighting, on the HUD grid.
 - **Automations**: Auto Armor, Auto Refill (from the server's virtual chest), Smart Effect (golden apple, Speed and
   Strength) and Auto Protect (the sword blocking in menus and at low health).

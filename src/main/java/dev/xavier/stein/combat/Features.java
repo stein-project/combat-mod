@@ -55,13 +55,17 @@ final class Features {
                             m -> m.config.noHitDelay),
                     new Feature(
                             "autoclick", "steincombat.autoclick", COMBAT, m -> m.config.autoclick),
-                    new Feature("autoWalk", "steincombat.autoWalk", MOVEMENT, m -> m.autoWalk.on),
                     new Feature(
                             "clanProtect",
                             "steincombat.protect",
                             TEAM,
                             m -> m.config.protectAllies),
                     new Feature("hiddenAllies", "steincombat.hide", TEAM, m -> m.guard.hiding),
+                    new Feature(
+                            "armoredGhosts",
+                            "steincombat.armoredGhosts",
+                            TEAM,
+                            m -> m.guard.armoredKey),
                     new Feature(
                             "autoArmor",
                             "steincombat.autoArmor",

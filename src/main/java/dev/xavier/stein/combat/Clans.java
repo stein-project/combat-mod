@@ -17,13 +17,29 @@ import java.util.Map;
 /**
  * A player's clan tag, read from the scoreboard: the {@code sc_ABC} team of this project's
  * SteinCombat server plugin or, on servers with another clan plugin, the team prefix ({@code "[ABC]
- * Nick"} in the Tab list; an option, on by default). On a server that uses the prefix for ranks
- * ({@code "[VIP]"}), the player turns the option off.
+ * Nick"} in the Tab list; an option, on by default).
+ *
+ * <p>Brackets in a name are only a hint: servers put ranks there too. The usual rank tags ({@link
+ * #RANKS}: "[VIP]", "[MVP]", "[ADM]"...) are never read as a clan from a name or a team prefix, so
+ * two players with the same rank are not "the same clan" (Clan Protect, the Fight View, the name
+ * colors and Armor Gap all follow from here). A clan of this project's plugin ({@code sc_} team) is
+ * proof and counts whatever its tag. On a server that uses the prefix for other ranks, the player
+ * can still turn the option off.
  */
 final class Clans {
 
     /** The SteinCombat plugin's teams on the scoreboard: "sc_" + tag. */
     private static final String CLAN_TEAM = "sc_";
+
+    /**
+     * Rank tags servers put in brackets before the nick, in upper case: never a clan unless the
+     * clan plugin's team proves it. Only three-character ones matter (a clan tag has exactly
+     * three).
+     */
+    static final java.util.Set<String> RANKS =
+            java.util.Set.of(
+                    "VIP", "MVP", "ADM", "MOD", "DEV", "OWN", "STF", "HLP", "AJD", "AUX", "SUP",
+                    "YTB", "YTR", "BLD", "PRO");
 
     /** How long a looked-up clan stays cached. */
     private static final long CACHE_NANOS = 1_000_000_000L;
@@ -110,7 +126,7 @@ final class Clans {
                 return new Clan(tag(team.substring(CLAN_TEAM.length())), true);
             }
             if (fromName) {
-                String prefix = bracketTag(Players.prefix(nick));
+                String prefix = clanTag(Players.prefix(nick));
                 if (prefix != null) {
                     // Another plugin, through the team prefix.
                     return new Clan(prefix, false);
@@ -119,16 +135,27 @@ final class Clans {
         }
         // The most common case: the server uses no team and puts the clan in the Tab name itself
         // ("[ABC] Nick"). Players.displayName is null when the server sends no name of its own.
-        String named = fromName ? bracketTag(Players.displayName(nick)) : null;
+        String named = fromName ? clanTag(Players.displayName(nick)) : null;
         return named == null ? Clan.NONE : new Clan(named, false);
+    }
+
+    /**
+     * The bracketed tag of a name or prefix when it can be a clan: a rank tag ({@link #RANKS}) is
+     * not one, so it is skipped and the lookup goes on (a server with the rank in the team prefix
+     * may still have the clan in the Tab name).
+     */
+    private static String clanTag(String text) {
+        String tag = bracketTag(text);
+        return tag == null || RANKS.contains(tag) ? null : tag;
     }
 
     /**
      * A typed clan tag ("abc" or "[ABC]") in upper case, or null if it is not a tag.
      *
      * <p><b>Exactly three</b> letters or digits: it is the server's format, and it is what tells a
-     * clan apart from anything else in brackets in a name ("[VIP]" has three and counts, but
-     * "[ADMIN]" or "[PV]" are not clans).
+     * clan apart from anything else in brackets in a name ("[ADMIN]" or "[PV]" are not clans). A
+     * tag typed by the player (the clan lists) counts as typed; a rank tag read from a name is left
+     * out by the lookup ({@link #RANKS}).
      */
     static String tag(String raw) {
         if (raw == null) {

@@ -20,8 +20,10 @@ import java.util.Map;
 
 /**
  * The presence marker: with the allies hidden (disappear and gone styles), a sign on the ground of
- * where each one is, in the clan or ally color (or black, {@link CombatConfig#markerColored}), with
- * nothing floating over the fight. Two styles ({@link CombatConfig#markerStyle}):
+ * where each one is, with nothing floating over the fight. Its color ({@link
+ * CombatConfig#markerColorMode}) is the clan or ally color, black, or a color of the palette, at
+ * the chosen opacity ({@link CombatConfig#markerOpacity}). Three styles ({@link
+ * CombatConfig#markerStyle}):
  *
  * <ul>
  *   <li>{@link #FOOTPRINTS}: square prints where each one walks, fading out in under two seconds —
@@ -30,7 +32,11 @@ import java.util.Map;
  *       into.
  *   <li>{@link #SQUARE}: a flat square under the feet, the size of the player's box, following them
  *       frame by frame.
+ *   <li>{@link #CIRCLE}: a ring on the ground around the feet, as wide as the player's box, with a
+ *       soft fill, following them frame by frame.
  * </ul>
+ *
+ * <p>Drawn with the depth test, like the ground it lies on: a block in front hides it.
  *
  * <p>Prints are laid on the tick (one per stride, left and right in turn, only on the ground) and
  * drawn every frame from a fixed ring, without allocating.
@@ -39,6 +45,13 @@ final class PresenceMarker {
 
     static final int FOOTPRINTS = 0;
     static final int SQUARE = 1;
+    static final int CIRCLE = 2;
+
+    /** The circle's radius: around the player's box (0.6 blocks wide), a little outside it. */
+    private static final double CIRCLE_RADIUS = 0.4;
+
+    /** The circle's ring width. */
+    private static final double RING = 0.05;
 
     /** Half the square's side: the player's box is 0.6 blocks wide. */
     private static final double SQUARE_HALF = 0.3;
@@ -46,10 +59,10 @@ final class PresenceMarker {
     /** The square's border width. */
     private static final double BORDER = 0.035;
 
-    /** The square's border and fill opacity. */
-    private static final int BORDER_ALPHA = 0xC0 << 24;
+    /** The square's and circle's border and fill opacity (at 100%). */
+    private static final int BORDER_ALPHA = 0xC0;
 
-    private static final int FILL_ALPHA = 0x30 << 24;
+    private static final int FILL_ALPHA = 0x30;
 
     /** How many prints exist at once, for everyone; the oldest is overwritten. */
     private static final int CAPACITY = 256;
@@ -121,11 +134,13 @@ final class PresenceMarker {
 
     private long tick;
 
-    // The two colors, cached by their code: Option.rgb takes a String.
+    // The colors, cached by their code: Colors.rgb takes a String.
     private char clanCode;
     private int clanRgb;
     private char allyCode;
     private int allyRgb;
+    private char customCode;
+    private int customRgb;
 
     PresenceMarker(SteinCombat mod) {
         this.mod = mod;
@@ -234,10 +249,11 @@ final class PresenceMarker {
         if (tracks.isEmpty() || !on()) {
             return;
         }
-        if (mod.config.markerStyle == SQUARE) {
-            squares(partialTicks);
+        if (mod.config.markerStyle != FOOTPRINTS) {
+            shapes(partialTicks);
             return;
         }
+        double opacity = mod.config.markerOpacity / 100.0;
         long now = System.nanoTime();
         for (int i = 0; i < CAPACITY; i++) {
             Track t = owner[i];
@@ -253,8 +269,7 @@ final class PresenceMarker {
                 continue;
             }
             if (WorldRender.distance(px[i], py[i], pz[i]) <= MAX_DISTANCE) {
-                int color = mod.config.markerColored ? rgb[i] : 0;
-                draw(i, (int) (alpha * 255) << 24 | color);
+                draw(i, (int) (alpha * opacity * 255) << 24 | color(rgb[i]));
             }
         }
     }
@@ -273,9 +288,21 @@ final class PresenceMarker {
         }
     }
 
-    /** Each hidden ally's square, under the feet where the frame draws them. */
-    private void squares(float partialTicks) {
-        boolean colored = mod.config.markerColored;
+    /** The color of a print or shape: the ally's own (clan or ally), black, or the chosen one. */
+    private int color(int allyColor) {
+        return switch (mod.config.markerColorMode) {
+            case CombatConfig.MARKER_BLACK -> 0;
+            case CombatConfig.MARKER_CUSTOM -> customRgb;
+            default -> allyColor;
+        };
+    }
+
+    /** Each hidden ally's square or circle, under the feet where the frame draws them. */
+    private void shapes(float partialTicks) {
+        double opacity = mod.config.markerOpacity / 100.0;
+        int fillAlpha = (int) (FILL_ALPHA * opacity) << 24;
+        int edgeAlpha = (int) (BORDER_ALPHA * opacity) << 24;
+        boolean circle = mod.config.markerStyle == CIRCLE;
         for (int k = 0; k < shownCount; k++) {
             Track t = shown[k];
             double x = Entities.x(t.entity, partialTicks);
@@ -284,7 +311,12 @@ final class PresenceMarker {
             if (WorldRender.distance(x, y, z) > MAX_DISTANCE) {
                 continue;
             }
-            int rgb = colored ? t.color : 0;
+            int rgb = color(t.color);
+            if (circle) {
+                WorldRender.circle(x, y, z, CIRCLE_RADIUS - RING / 2, fillAlpha | rgb);
+                WorldRender.ring(x, y, z, CIRCLE_RADIUS, RING, edgeAlpha | rgb);
+                continue;
+            }
             double h = SQUARE_HALF;
             double in = h - BORDER;
             WorldRender.quad(
@@ -300,8 +332,8 @@ final class PresenceMarker {
                     x + in,
                     y,
                     z - in,
-                    FILL_ALPHA | rgb);
-            int edge = BORDER_ALPHA | rgb;
+                    fillAlpha | rgb);
+            int edge = edgeAlpha | rgb;
             // The border: four strips that meet at the corners without overlapping.
             WorldRender.quad(
                     x - h, y, z - h, x - h, y, z + h, x - in, y, z + h, x - in, y, z - h, edge);
@@ -333,6 +365,10 @@ final class PresenceMarker {
         if (c.allyColor != allyCode || allyRgb == 0) {
             allyCode = c.allyColor;
             allyRgb = Colors.rgb(String.valueOf(allyCode));
+        }
+        if (c.markerColor != customCode || customRgb == 0) {
+            customCode = c.markerColor;
+            customRgb = Colors.rgb(String.valueOf(customCode)) & 0xFFFFFF;
         }
     }
 }
