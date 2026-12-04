@@ -21,7 +21,7 @@
     "supplyForecast"
   ],
   "optional": {
-    "steinsprint": "0.1.0"
+    "steinsprint": "0.1.1"
   },
   "source": "https://github.com/Stein-Project/combat/releases/latest/download/steinmods.json"
 }

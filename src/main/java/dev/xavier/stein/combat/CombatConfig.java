@@ -148,6 +148,12 @@ final class CombatConfig {
     boolean clanFromPrefix = true;
 
     /**
+     * My clan's tag as the player typed it (upper case, empty: none). Needed only when it looks
+     * like a rank ("[PRO]"): a typed tag always counts as a clan ({@link Clans}).
+     */
+    String myClanTag = "";
+
+    /**
      * Treat as an enemy whoever has brackets in the name different from mine. <b>Off</b>: on an
      * ordinary server "[VIP]", "[ADM]" and "[PRO]" have the same three letters as a clan tag, and
      * half the list became an enemy without being one. Turn it on only where the brackets really
@@ -369,8 +375,13 @@ final class CombatConfig {
     /** How many pieces must be missing (1 to 4). */
     int armorGapMissing = 1;
 
-    /** Left out if any worn piece has Protection at this level or above (0: never). */
-    int armorGapProtection = 0;
+    /**
+     * A worn piece with Protection below this level counts as a missing one (0: off). Saved as
+     * {@code armorGapWeakBelow}: the old {@code armorGapProtection} meant the opposite ("left out
+     * with Protection at this level on a piece") and is no longer read, so a saved value never
+     * marks everyone.
+     */
+    int armorGapWeakBelow = 0;
 
     /** {@link ArmorGap#GLOW}, {@link ArmorGap#HITBOX} or {@link ArmorGap#BOTH}. */
     int armorGapStyle = ArmorGap.GLOW;

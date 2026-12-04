@@ -52,22 +52,22 @@ final class ArmorGapPage {
                         v -> String.valueOf(Math.round(v))));
         p.option(
                 Option.slider(
-                                INDENT + tr("steincombat.armorGap.protection"),
+                                INDENT + tr("steincombat.armorGap.weakBelow"),
                                 0,
                                 5,
                                 1,
-                                () -> c.armorGapProtection,
+                                () -> c.armorGapWeakBelow,
                                 v -> {
-                                    c.armorGapProtection = (int) Math.round(v);
+                                    c.armorGapWeakBelow = (int) Math.round(v);
                                     mod.save();
                                 },
                                 v ->
                                         Math.round(v) == 0
-                                                ? tr("steincombat.armorGap.protection.never")
+                                                ? tr("steincombat.armorGap.weakBelow.never")
                                                 : Lang.tr(
-                                                        "steincombat.armorGap.protection.level",
+                                                        "steincombat.armorGap.weakBelow.level",
                                                         Math.round(v)))
-                        .describe(tr("steincombat.armorGap.protection.desc")));
+                        .describe(tr("steincombat.armorGap.weakBelow.desc")));
         p.option(
                 Option.cycle(
                         INDENT + tr("steincombat.armorGap.style"),
@@ -106,7 +106,7 @@ final class ArmorGapPage {
                     CombatConfig d = new CombatConfig();
                     c.armorGap = d.armorGap;
                     c.armorGapMissing = d.armorGapMissing;
-                    c.armorGapProtection = d.armorGapProtection;
+                    c.armorGapWeakBelow = d.armorGapWeakBelow;
                     c.armorGapStyle = d.armorGapStyle;
                     c.armorGapColor = d.armorGapColor;
                     c.armorGapRange = d.armorGapRange;

@@ -20,7 +20,13 @@ import java.util.function.Predicate;
 final class Features {
 
     static final int COMBAT = 0;
+
+    /**
+     * Unused since toggle sprint and Auto Walk moved to the Sprint mod; kept so the other numbers
+     * (and their {@link #COLORS}) stay where they are.
+     */
     static final int MOVEMENT = 1;
+
     static final int TEAM = 2;
     static final int AUTOMATION = 3;
     static final int ITEMS = 4;

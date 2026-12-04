@@ -229,8 +229,8 @@ final class ClanGuard {
     /**
      * Anyone else (enemy or neutral) wearing all their armor — whoever Armor Gap does not mark:
      * missing no piece, protected enough, or out of its range — as a ghost, with "Fully armored" on
-     * (in the Fight View or by its own key). The server's NPCs (not in the Tab list) stay as they
-     * are. Where the server does not allow Armor Gap, nobody: it would tell the same thing.
+     * (in the Fight View or by its own key). The server's NPCs ({@link ArmorGap#isNpc}) stay as
+     * they are. Where the server does not allow Armor Gap, nobody: it would tell the same thing.
      */
     private boolean armoredGhost(Object entity) {
         return armoredGhosts()

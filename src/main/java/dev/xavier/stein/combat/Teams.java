@@ -109,6 +109,15 @@ final class Teams {
         return s;
     }
 
+    /**
+     * Did the player type this clan tag in: on the allied or enemy clans in effect, or as their own
+     * clan's tag ({@link CombatConfig#myClanTag})? Such a tag is a clan even when it looks like a
+     * rank ({@link Clans}).
+     */
+    boolean declaresClan(String tag) {
+        return clans.contains(tag) || enemyClans.contains(tag) || tag.equals(mod.config.myClanTag);
+    }
+
     /** Is the clan on the allied clans list in effect? */
     boolean isAlliedClan(String tag) {
         return clans.contains(tag);

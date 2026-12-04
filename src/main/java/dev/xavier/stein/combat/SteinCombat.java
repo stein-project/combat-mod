@@ -454,7 +454,9 @@ public final class SteinCombat implements SteinMod {
             autoclick.tick();
         }
         // Checked each tick (a server can take it away, and give it back, at any moment), set on
-        // the game only when it changes.
+        // the game only when it changes (and again on join and resume). Setting it costs a look at
+        // the calling mod, too much for every tick, and the helper has no getter to compare with:
+        // a call from another mod in between is not undone until the next change here.
         int noHitDelay = config.noHitDelay && Server.allows("noHitDelay") ? 1 : 0;
         if (noHitDelay != noHitDelaySet) {
             noHitDelaySet = noHitDelay;
@@ -497,7 +499,7 @@ public final class SteinCombat implements SteinMod {
         int gap = armorGap.color(entity, tint);
         if (gap != tint) {
             // Armor Gap's glow stays while the player is red from a hit (mixed over the red).
-            out.tint(gap).tintOverDamage();
+            out.tint(gap).tintOverDamage(true);
         }
     }
 

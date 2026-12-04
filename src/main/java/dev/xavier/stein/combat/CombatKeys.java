@@ -10,6 +10,7 @@ package dev.xavier.stein.combat;
 
 import dev.xavier.stein.loader.api.Keys;
 import dev.xavier.stein.loader.api.Lang;
+import dev.xavier.stein.loader.api.Server;
 
 /**
  * Combat's key bindings (in the game's controls under "Combat", and on each feature's row in the
@@ -84,6 +85,13 @@ final class CombatKeys {
             Say.chat(Lang.tr(mod.guard.hiding ? "steincombat.hideOn" : "steincombat.hideOff"));
         }
         while (armoredGhosts.consumeClick()) {
+            // It rides on Armor Gap's list: where the server does not allow Armor Gap the key would
+            // say "on" and change nothing, so it says why instead.
+            String server = Server.restrictedBy("armorGap");
+            if (server != null && !server.isEmpty()) {
+                Say.chat(Lang.tr("steincombat.armoredGhosts.restricted", server));
+                continue;
+            }
             mod.guard.armoredKey = !mod.guard.armoredKey;
             Say.chat(
                     Lang.tr(

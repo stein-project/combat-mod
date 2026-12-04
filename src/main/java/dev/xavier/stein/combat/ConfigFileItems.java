@@ -61,7 +61,8 @@ final class ConfigFileItems {
         c.radarSound = bool(o, "radarSound", c.radarSound);
         c.armorGap = bool(o, "armorGap", c.armorGap);
         c.armorGapMissing = integer(o, "armorGapMissing", c.armorGapMissing, 1, 4);
-        c.armorGapProtection = integer(o, "armorGapProtection", c.armorGapProtection, 0, 10);
+        // Not "armorGapProtection": that key had the opposite meaning, and is left unread.
+        c.armorGapWeakBelow = integer(o, "armorGapWeakBelow", c.armorGapWeakBelow, 0, 10);
         c.armorGapStyle = integer(o, "armorGapStyle", c.armorGapStyle, 0, 2);
         if (o.has("armorGapColor")) {
             String s = o.get("armorGapColor").getAsString();
@@ -107,7 +108,7 @@ final class ConfigFileItems {
         o.addProperty("radarSound", c.radarSound);
         o.addProperty("armorGap", c.armorGap);
         o.addProperty("armorGapMissing", c.armorGapMissing);
-        o.addProperty("armorGapProtection", c.armorGapProtection);
+        o.addProperty("armorGapWeakBelow", c.armorGapWeakBelow);
         o.addProperty("armorGapStyle", c.armorGapStyle);
         o.addProperty("armorGapColor", String.valueOf(c.armorGapColor));
         o.addProperty("armorGapRange", c.armorGapRange);

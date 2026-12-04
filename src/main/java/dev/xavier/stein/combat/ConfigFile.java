@@ -141,6 +141,10 @@ final class ConfigFile {
         }
         c.clanAllies = bool(o, "clanAllies", c.clanAllies);
         c.clanFromPrefix = bool(o, "clanFromPrefix", c.clanFromPrefix);
+        if (o.has("myClanTag")) {
+            String tag = Clans.tag(o.get("myClanTag").getAsString());
+            c.myClanTag = tag == null ? "" : tag;
+        }
         c.enemyFromPrefix = bool(o, "enemyFromPrefix", c.enemyFromPrefix);
         c.nearestName = bool(o, "nearestName", c.nearestName);
         c.nearestAllyName = bool(o, "nearestAllyName", c.nearestAllyName);
@@ -273,6 +277,7 @@ final class ConfigFile {
         o.addProperty("enemyColor", String.valueOf(c.enemyColor));
         o.addProperty("clanAllies", c.clanAllies);
         o.addProperty("clanFromPrefix", c.clanFromPrefix);
+        o.addProperty("myClanTag", c.myClanTag);
         o.addProperty("enemyFromPrefix", c.enemyFromPrefix);
         o.addProperty("nearestName", c.nearestName);
         o.addProperty("nearestAllyName", c.nearestAllyName);
