@@ -8,9 +8,9 @@
 
 package dev.xavier.stein.combat;
 
-import dev.xavier.stein.loader.api.Chat;
 import dev.xavier.stein.loader.api.Players;
-import dev.xavier.stein.loader.api.Relation;
+import dev.xavier.stein.loader.api.helpers.ChatText;
+import dev.xavier.stein.loader.api.helpers.Relation;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -107,6 +107,15 @@ final class Teams {
             s.add(a.toLowerCase(Locale.ROOT));
         }
         return s;
+    }
+
+    /**
+     * Did the player type this clan tag in: on the allied or enemy clans in effect, or as their own
+     * clan's tag ({@link CombatConfig#myClanTag})? Such a tag is a clan even when it looks like a
+     * rank ({@link Clans}).
+     */
+    boolean declaresClan(String tag) {
+        return clans.contains(tag) || enemyClans.contains(tag) || tag.equals(mod.config.myClanTag);
     }
 
     /** Is the clan on the allied clans list in effect? */
@@ -324,9 +333,9 @@ final class Teams {
         String prefix = Players.prefix(nick);
         String suffix = Players.suffix(nick);
         if (!r.tagKnown || r.tagPrefix != prefix || r.tagSuffix != suffix) {
-            String text = Chat.formatted(name); // "" if it is not a game text
+            String text = ChatText.formatted(name); // "" if it is not a game text
             String painted = paint(text, nick);
-            r.tagComponent = painted.equals(text) ? null : Chat.text(painted);
+            r.tagComponent = painted.equals(text) ? null : ChatText.text(painted);
             r.tagPrefix = prefix;
             r.tagSuffix = suffix;
             r.tagKnown = true;

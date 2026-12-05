@@ -53,6 +53,12 @@ final class CombatConfig {
      */
     Integer legacySprintKey;
 
+    /**
+     * The same for Auto Walk, which moved to the Sprint mod too: the key the player had chosen
+     * here, copied from options.txt before the game drops the line; null if never seen.
+     */
+    Integer legacyAutoWalkKey;
+
     /** A hit on my clan is cancelled. Allies outside my clan are never protected. */
     boolean protectAllies = true;
 
@@ -108,17 +114,44 @@ final class CombatConfig {
      */
     boolean presenceMarker = true;
 
-    /** {@link PresenceMarker#FOOTPRINTS} or {@link PresenceMarker#SQUARE}. */
+    /**
+     * {@link PresenceMarker#FOOTPRINTS}, {@link PresenceMarker#SQUARE} or {@link
+     * PresenceMarker#CIRCLE}.
+     */
     int markerStyle = PresenceMarker.FOOTPRINTS;
 
-    /** The marker in the clan or ally color; off, black. */
+    /**
+     * The marker in the clan or ally color; off, black. Kept in the file, following {@link
+     * #markerColorMode} (on unless black); files without the mode start it from here.
+     */
     boolean markerColored = true;
+
+    /** The marker's color: the clan or ally color, black, or {@link #markerColor}. */
+    static final int MARKER_RELATION = 0;
+
+    static final int MARKER_BLACK = 1;
+    static final int MARKER_CUSTOM = 2;
+
+    /** {@link #MARKER_RELATION}, {@link #MARKER_BLACK} or {@link #MARKER_CUSTOM}. */
+    int markerColorMode = MARKER_RELATION;
+
+    /** The color code of the marker in {@link #MARKER_CUSTOM} mode. */
+    char markerColor = 'b';
+
+    /** The marker's opacity, in percent (10 to 100). */
+    int markerOpacity = 100;
 
     /** The members of my clan (the server's SteinCombat plugin) count as allies. */
     boolean clanAllies = true;
 
     /** Read the clan from the team prefix ("[ABC] Nick"), for servers with another clan plugin. */
     boolean clanFromPrefix = true;
+
+    /**
+     * My clan's tag as the player typed it (upper case, empty: none). Needed only when it looks
+     * like a rank ("[PRO]"): a typed tag always counts as a clan ({@link Clans}).
+     */
+    String myClanTag = "";
 
     /**
      * Treat as an enemy whoever has brackets in the name different from mine. <b>Off</b>: on an
@@ -342,14 +375,22 @@ final class CombatConfig {
     /** How many pieces must be missing (1 to 4). */
     int armorGapMissing = 1;
 
-    /** Left out if any worn piece has Protection at this level or above (0: never). */
-    int armorGapProtection = 0;
+    /**
+     * A worn piece with Protection below this level counts as a missing one (0: off). Saved as
+     * {@code armorGapWeakBelow}: the old {@code armorGapProtection} meant the opposite ("left out
+     * with Protection at this level on a piece") and is no longer read, so a saved value never
+     * marks everyone.
+     */
+    int armorGapWeakBelow = 0;
 
     /** {@link ArmorGap#GLOW}, {@link ArmorGap#HITBOX} or {@link ArmorGap#BOTH}. */
     int armorGapStyle = ArmorGap.GLOW;
 
-    /** The color code of the glow and the outline. */
-    char armorGapColor = '6';
+    /**
+     * The color code of the glow and the outline: light purple, which reads over skins and every
+     * armor (files that already have one keep theirs).
+     */
+    char armorGapColor = 'd';
 
     /** Up to how far, in blocks. */
     int armorGapRange = 32;

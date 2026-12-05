@@ -20,7 +20,13 @@ import java.util.function.Predicate;
 final class Features {
 
     static final int COMBAT = 0;
+
+    /**
+     * Unused since toggle sprint and Auto Walk moved to the Sprint mod; kept so the other numbers
+     * (and their {@link #COLORS}) stay where they are.
+     */
     static final int MOVEMENT = 1;
+
     static final int TEAM = 2;
     static final int AUTOMATION = 3;
     static final int ITEMS = 4;
@@ -55,13 +61,17 @@ final class Features {
                             m -> m.config.noHitDelay),
                     new Feature(
                             "autoclick", "steincombat.autoclick", COMBAT, m -> m.config.autoclick),
-                    new Feature("autoWalk", "steincombat.autoWalk", MOVEMENT, m -> m.autoWalk.on),
                     new Feature(
                             "clanProtect",
                             "steincombat.protect",
                             TEAM,
                             m -> m.config.protectAllies),
                     new Feature("hiddenAllies", "steincombat.hide", TEAM, m -> m.guard.hiding),
+                    new Feature(
+                            "armoredGhosts",
+                            "steincombat.armoredGhosts",
+                            TEAM,
+                            m -> m.guard.armoredKey),
                     new Feature(
                             "autoArmor",
                             "steincombat.autoArmor",

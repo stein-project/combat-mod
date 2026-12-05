@@ -157,6 +157,8 @@ final class Diagnostics {
             marks.pendingEnemy = "";
             listsTest(other);
             guardTest(other, clanmate);
+            clanRuleTest();
+            armorGapFileTest();
         } catch (Throwable t) {
             check(false, "stopped with " + t);
             mod.log().error(TAG + "stopped", t);
@@ -342,6 +344,47 @@ final class Diagnostics {
      * allied" as its condition; a marked ally outside my clan is never protected nor hidden, and at
      * most becomes a ghost that still takes hits.
      */
+    /**
+     * The clan rule of {@link Clans}, on sample texts: every bracket group is read, ranks are
+     * skipped, and a tag the player typed wins even when it looks like a rank.
+     */
+    private void clanRuleTest() {
+        check(
+                "ABC".equals(Clans.clanTag("§6[VIP] §7[ABC] Nick", null)),
+                "clan rule: [VIP] [ABC] did not give ABC");
+        check(Clans.clanTag("[VIP] Nick", null) == null, "clan rule: a rank alone became a clan");
+        check(
+                "PRO".equals(Clans.clanTag("[PRO] Nick", "PRO"::equals)),
+                "clan rule: the typed PRO was not a clan");
+        check(
+                "PRO".equals(Clans.clanTag("[ABC] [PRO] Nick", "PRO"::equals)),
+                "clan rule: the typed tag did not win over the first one");
+        check(
+                "ABC".equals(Clans.clanTag("[a[ABC] Nick", null)),
+                "clan rule: a stray bracket hid the tag");
+    }
+
+    /**
+     * Armor Gap's Protection level from a file: the old key (the opposite meaning) is not read, the
+     * new one is.
+     */
+    private void armorGapFileTest() throws java.io.IOException {
+        File f = File.createTempFile("steincombat-test", ".json");
+        try {
+            java.nio.file.Files.writeString(
+                    f.toPath(), "{\"armorGap\":true,\"armorGapProtection\":4}");
+            check(
+                    ConfigFile.load(f).armorGapWeakBelow == 0,
+                    "armor gap: the old armorGapProtection was read with the new meaning");
+            java.nio.file.Files.writeString(f.toPath(), "{\"armorGapWeakBelow\":3}");
+            check(
+                    ConfigFile.load(f).armorGapWeakBelow == 3,
+                    "armor gap: armorGapWeakBelow not read");
+        } finally {
+            f.delete();
+        }
+    }
+
     private void guardTest(String other, String clanmate) {
         CombatConfig config = mod.config;
         Teams teams = mod.teams;

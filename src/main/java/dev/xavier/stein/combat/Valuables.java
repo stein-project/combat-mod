@@ -11,6 +11,7 @@ package dev.xavier.stein.combat;
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Lang;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.InventoryHelpers;
 
 import java.util.List;
 
@@ -175,11 +176,11 @@ final class Valuables {
             case SWORD -> id.endsWith("_sword");
             case AXE -> id.endsWith("_axe");
             case BOW -> id.equals("minecraft:bow");
-            case HELMET -> Inventory.armorPiece(s) == Inventory.HELMET;
-            case CHESTPLATE -> Inventory.armorPiece(s) == Inventory.CHESTPLATE;
-            case LEGGINGS -> Inventory.armorPiece(s) == Inventory.LEGGINGS;
-            case BOOTS -> Inventory.armorPiece(s) == Inventory.BOOTS;
-            case ARMOR -> Inventory.armorPiece(s) >= 0;
+            case HELMET -> InventoryHelpers.armorPiece(s) == Inventory.HELMET;
+            case CHESTPLATE -> InventoryHelpers.armorPiece(s) == Inventory.CHESTPLATE;
+            case LEGGINGS -> InventoryHelpers.armorPiece(s) == Inventory.LEGGINGS;
+            case BOOTS -> InventoryHelpers.armorPiece(s) == Inventory.BOOTS;
+            case ARMOR -> InventoryHelpers.armorPiece(s) >= 0;
             case GAPPLE -> isEnchantedApple(s);
             case POTION -> id.equals("minecraft:potion");
             default -> true;
@@ -222,7 +223,11 @@ final class Valuables {
                 v += Stacks.enchantLevel(s, id) * (id == 34 ? 5_000L : 20_000L);
             }
         }
-        v += (Inventory.armorPiece(s) >= 0 ? Inventory.armorValue(s) : tier(Stacks.id(s))) * 1000L;
+        v +=
+                (InventoryHelpers.armorPiece(s) >= 0
+                                ? InventoryHelpers.armorValue(s)
+                                : tier(Stacks.id(s)))
+                        * 1000L;
         if (isEnchantedApple(s)) {
             v += 15_000L * Stacks.count(s);
         }

@@ -36,6 +36,9 @@ final class SprintLink {
     /** Combat's old toggle sprint key, as the game saved it in options.txt. */
     private static final String OLD_KEY_PREFIX = "key_key.steincombat.toggleSprint:";
 
+    /** Combat's old Auto Walk key (Auto Walk moved to Sprint too). */
+    private static final String OLD_WALK_PREFIX = "key_key.steincombat.autoWalk:";
+
     private static final Log LOG = Log.of(SteinCombat.MOD_ID);
 
     private static MethodHandle reset;
@@ -81,10 +84,10 @@ final class SprintLink {
     }
 
     /**
-     * This Combat no longer registers the old toggle sprint key, so the game drops its line from
-     * options.txt on the next save of the options. Before that, the code goes into Combat's file
-     * ({@link CombatConfig#legacySprintKey}), where Sprint's first start finds it if Sprint comes
-     * later.
+     * This Combat no longer registers the old toggle sprint and Auto Walk keys, so the game drops
+     * their lines from options.txt on the next save of the options. Before that, the codes go into
+     * Combat's file ({@link CombatConfig#legacySprintKey}, {@link CombatConfig#legacyAutoWalkKey}),
+     * where Sprint finds them if it comes later.
      *
      * @return true when the config changed and should be saved
      */
@@ -93,6 +96,7 @@ final class SprintLink {
         if (!options.isFile()) {
             return false;
         }
+        boolean changed = false;
         try {
             // ISO-8859-1 never fails on read; the key lines are ASCII.
             for (String line : Files.readAllLines(options.toPath(), StandardCharsets.ISO_8859_1)) {
@@ -100,14 +104,19 @@ final class SprintLink {
                     int code = Integer.parseInt(line.substring(OLD_KEY_PREFIX.length()).trim());
                     if (config.legacySprintKey == null || config.legacySprintKey != code) {
                         config.legacySprintKey = code;
-                        return true;
+                        changed = true;
                     }
-                    return false;
+                } else if (line.startsWith(OLD_WALK_PREFIX)) {
+                    int code = Integer.parseInt(line.substring(OLD_WALK_PREFIX.length()).trim());
+                    if (config.legacyAutoWalkKey == null || config.legacyAutoWalkKey != code) {
+                        config.legacyAutoWalkKey = code;
+                        changed = true;
+                    }
                 }
             }
         } catch (IOException | NumberFormatException e) {
-            // unreadable: nothing to remember
+            // unreadable: nothing more to remember
         }
-        return false;
+        return changed;
     }
 }

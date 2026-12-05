@@ -13,6 +13,7 @@ import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Screens;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.InventoryHelpers;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -441,7 +442,7 @@ final class Supplies {
         if (s == null) {
             return;
         }
-        int piece = Inventory.armorPiece(s);
+        int piece = InventoryHelpers.armorPiece(s);
         if (piece >= 0) {
             for (int k = 0; k < 4; k++) {
                 if (PIECE[k] == piece) {

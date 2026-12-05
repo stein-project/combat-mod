@@ -11,6 +11,7 @@ package dev.xavier.stein.combat;
 import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Render;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.Colors;
 
 import net.minecraft.entity.EntityLivingBase;
 
@@ -212,7 +213,7 @@ final class TargetIntel {
      * @return the width drawn
      */
     static int drawAge(String age, float x, float y, float a) {
-        int color = Render.alpha(0xFFA0A0A0, a);
+        int color = Colors.alpha(0xFFA0A0A0, a);
         Render.ring(x + 3, y + 3, 3, 0.8F, color);
         Render.line(x + 3, y + 3, x + 3, y + 1.2F, 0.7F, color);
         Render.line(x + 3, y + 3, x + 4.4F, y + 3, 0.7F, color);

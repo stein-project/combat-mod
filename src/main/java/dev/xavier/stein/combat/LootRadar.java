@@ -12,21 +12,25 @@ import dev.xavier.stein.loader.api.Blend;
 import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Game;
 import dev.xavier.stein.loader.api.Lang;
-import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Render;
 import dev.xavier.stein.loader.api.Stacks;
 import dev.xavier.stein.loader.api.WorldRender;
+import dev.xavier.stein.loader.api.helpers.Colors;
 
 import java.util.List;
 
 /**
  * Loot Radar: valuable items on the ground (the Treasure List) stand out, any drop, each rule with
- * its own style and color, set in Loot Radar's section — <b>Glow</b>, an outline seen through any
- * block or entity; <b>Beacon</b>, a beam from the sky over the item, seen from far away like a
- * waypoint; <b>Marker</b>, the item's name and distance floating over it — or not marked at all.
- * Each style draws only itself. Every item in range shows, with no limit, fainter the farther it
- * is; the list's order is the priority, and the higher rules are drawn on top. An arrow at the edge
- * of the screen points to the ones out of view, and a sound says when a valuable one drops.
+ * its own style and color, set in Loot Radar's section — <b>Glow</b>, a soft box and its edges;
+ * <b>Beacon</b>, a beam from the sky over the item, seen from far away like a waypoint;
+ * <b>Marker</b>, the item's name and distance floating over it — or not marked at all. Each style
+ * draws only itself. Every item in range shows, with no limit, fainter the farther it is; the
+ * list's order is the priority, and the higher rules are drawn on top. An arrow at the edge of the
+ * screen points to the ones out of view, and a sound says when a valuable one drops.
+ *
+ * <p>Everything in the world is drawn with the depth test, as the game draws: a block in front
+ * hides the mark (nothing is seen through walls). The arrows at the edge of the screen are on the
+ * HUD.
  *
  * <p>Only drawing: nothing about the game changes.
  */
@@ -94,7 +98,6 @@ final class LootRadar {
                             drawY + BEAM_HEIGHT,
                             0.12,
                             (drawColor & 0x00FFFFFF) | 0x60000000);
-    private final Runnable beamThroughWalls = () -> WorldRender.throughWalls(beam);
 
     /** Marker: a thin line up from the item to its name and distance. */
     private final Runnable label =
@@ -156,18 +159,18 @@ final class LootRadar {
             drawZ = Entities.z(it.entity, partialTicks);
             // fainter the farther, never so faint it is lost
             float a = (float) Math.max(0.35, 1 - d / c.radarDistance * 0.65);
-            drawColor = Render.alpha(0xFF000000 | Option.rgb(String.valueOf(it.rule.color)), a);
+            drawColor = Colors.alpha(0xFF000000 | Colors.rgb(String.valueOf(it.rule.color)), a);
             switch (it.rule.style) {
-                case Valuables.BEACON -> WorldRender.blend(Blend.ADDITIVE, beamThroughWalls);
+                case Valuables.BEACON -> WorldRender.blend(Blend.ADDITIVE, beam);
                 case Valuables.MARKER -> {
                     int meters = (int) Math.round(d);
                     if (meters != it.labelDistance || it.label == null) {
                         it.labelDistance = meters;
                         it.label = itemText(it.stack) + " · " + meters + " m";
                     }
-                    WorldRender.throughWalls(label);
+                    label.run();
                 }
-                default -> WorldRender.throughWalls(glow);
+                default -> glow.run();
             }
         }
     }
@@ -199,7 +202,7 @@ final class LootRadar {
             float uy = (float) -Math.cos(t);
             float px = sx + ux * radius;
             float py = sy + uy * radius;
-            int color = 0xFF000000 | Option.rgb(String.valueOf(it.rule.color));
+            int color = 0xFF000000 | Colors.rgb(String.valueOf(it.rule.color));
             // a small triangle pointing out from the center
             float tip = 6F;
             float half = 4F;

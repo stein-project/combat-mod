@@ -13,6 +13,7 @@ import dev.xavier.stein.loader.api.HudPlacement;
 import dev.xavier.stein.loader.api.Lang;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Render;
+import dev.xavier.stein.loader.api.helpers.Colors;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -100,7 +101,7 @@ final class ActiveFeatures implements HudElement {
         }
         if (want.isEmpty() && preview) {
             want.add(Features.ALL.get(0));
-            want.add(Features.byId("autoWalk"));
+            want.add(Features.byId("hiddenAllies"));
         }
         animate(step);
         rows.clear();
@@ -164,7 +165,7 @@ final class ActiveFeatures implements HudElement {
     @Override
     public void draw(boolean alignRight, float partialTicks) {
         CombatConfig c = mod.config;
-        int fixed = 0xFF000000 | Option.rgb(String.valueOf(c.featuresColor));
+        int fixed = 0xFF000000 | Colors.rgb(String.valueOf(c.featuresColor));
         float y = 0;
         long time = System.currentTimeMillis();
         for (int i = 0; i < rows.size(); i++) {
@@ -179,10 +180,10 @@ final class ActiveFeatures implements HudElement {
             float slide = (1 - e) * (rowW + 4);
             float x = alignRight ? w - rowW + slide : -slide;
             if (c.featuresBackground) {
-                Render.rect(x, y, rowW, LINE * e, Render.alpha(0xB0101014, e));
+                Render.rect(x, y, rowW, LINE * e, Colors.alpha(0xB0101014, e));
             }
             float barX = alignRight ? x + rowW - BAR : x;
-            Render.rect(barX, y, BAR, LINE * e, Render.alpha(color, e));
+            Render.rect(barX, y, BAR, LINE * e, Colors.alpha(color, e));
             int a = (int) (255 * e);
             if (a > 8) {
                 float tx = alignRight ? x + PAD : x + BAR + PAD;

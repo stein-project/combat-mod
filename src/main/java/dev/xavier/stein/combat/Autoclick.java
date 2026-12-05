@@ -38,8 +38,8 @@ import dev.xavier.stein.loader.api.Screens;
  * <p><b>W-tap, always:</b> the server drops the attacker's sprinting on every hit that knocks back,
  * and only gives it back when the client stops and starts sprinting again — with no W-tap, only the
  * first hit of a fight has the sprint knockback (measured: 1 in 60). So each time a hit lands (the
- * server's damage status for the entity just attacked, SteinMod.onEntityHurt), sprinting stops for
- * a tick and comes back ({@link SprintLink#reset}), and the next hit that lands has the sprint
+ * server's damage status for the entity just attacked, the EntityHurt event), sprinting stops for a
+ * tick and comes back ({@link SprintLink#reset}), and the next hit that lands has the sprint
  * knockback (measured: 92% with the 1.8 delay, no hit lost). Nothing to measure about the server.
  * At most one every {@link #WTAP_MIN_GAP} ticks, so a server with no hit delay does not keep the
  * player from sprinting at all; with a delay that short the reset does not fit before the next hit
@@ -139,15 +139,15 @@ final class Autoclick {
         }
     }
 
-    /** An attack is about to go (SteinMod.onAttackEntity, the player's own clicks too). */
+    /** An attack is about to go (the AttackEntity event, the player's own clicks too). */
     void attacked(Object entity) {
         lastAttacked = entity;
         lastAttackAt = tick;
     }
 
     /**
-     * The server said an entity took damage — its damage status (SteinMod.onEntityHurt) or its
-     * health going down (SteinMod.onHealthChanged): the attack on it landed, the W-tap follows.
+     * The server said an entity took damage — its damage status (the EntityHurt event) or its
+     * health going down (the HealthChanged event): the attack on it landed, the W-tap follows.
      */
     void targetHurt(Object entity) {
         if (entity == lastAttacked && tick - lastAttackAt <= WTAP_WINDOW) {

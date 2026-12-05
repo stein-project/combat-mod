@@ -12,11 +12,13 @@ import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Lang;
 import dev.xavier.stein.loader.api.Option;
 import dev.xavier.stein.loader.api.Players;
-import dev.xavier.stein.loader.api.Relation;
-import dev.xavier.stein.loader.api.Relations;
 import dev.xavier.stein.loader.api.Render;
 import dev.xavier.stein.loader.api.Server;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.Colors;
+import dev.xavier.stein.loader.api.helpers.PlayerGroups;
+import dev.xavier.stein.loader.api.helpers.Relation;
+import dev.xavier.stein.loader.api.helpers.Relations;
 
 import net.minecraft.entity.EntityLivingBase;
 
@@ -126,7 +128,7 @@ final class TargetHud extends GridElement {
     private static int relationColor(String nick) {
         Relation r = Relations.of(nick);
         if (r == Relation.SELF) {
-            r = Players.group(nick) != null ? Relation.GROUP : Relation.NEUTRAL;
+            r = PlayerGroups.group(nick) != null ? Relation.GROUP : Relation.NEUTRAL;
         }
         return r == Relation.NONE ? 0xFFFFFF : Relations.color(r);
     }
@@ -365,7 +367,7 @@ final class TargetHud extends GridElement {
         int y = 0;
         if (!title.isEmpty()) {
             int color = c.name ? relationColor(drawnNick) : 0xFFFFFF;
-            Render.text(title, x, y + 1, Render.alpha(0xFF000000 | color, a), true);
+            Render.text(title, x, y + 1, Colors.alpha(0xFF000000 | color, a), true);
             y += 10;
         }
         boolean real = drawn != null;
@@ -412,7 +414,7 @@ final class TargetHud extends GridElement {
                 Render.push();
                 Render.translate(ix + 8 - durWidth[i] * 0.25F, y + 17);
                 Render.scale(0.5F);
-                Render.text(d, 0, 0, Render.alpha(0xFFFFFFFF, a), true);
+                Render.text(d, 0, 0, Colors.alpha(0xFFFFFFFF, a), true);
                 Render.pop();
             }
         }
@@ -425,12 +427,12 @@ final class TargetHud extends GridElement {
      */
     private void stateText(String text, int x, int y, float a, boolean dead) {
         if (c.healthBar) {
-            Render.rect(x, y, BAR_W, 6, Render.alpha(0xFF1A1A1A, a * 0.8F));
+            Render.rect(x, y, BAR_W, 6, Colors.alpha(0xFF1A1A1A, a * 0.8F));
         }
         Render.push();
         Render.translate(x + 1, y + 1);
         Render.scale(0.5F);
-        Render.text(text, 0, 0, Render.alpha(dead ? 0xFFFF5555 : 0xFFA0A0A0, a), true);
+        Render.text(text, 0, 0, Colors.alpha(dead ? 0xFFFF5555 : 0xFFA0A0A0, a), true);
         Render.pop();
     }
 
@@ -456,10 +458,10 @@ final class TargetHud extends GridElement {
             Render.push();
             Render.translate(x + BAR_W - hpWidth * 0.5F - 1, y + 1);
             Render.scale(0.5F);
-            Render.text(hp, 0, 0, Render.alpha(0xFFFFFFFF, a), true);
+            Render.text(hp, 0, 0, Colors.alpha(0xFFFFFFFF, a), true);
             Render.pop();
         } else {
-            Render.text(hpRed, x, y + 1, Render.alpha(0xFFFFFFFF, a), true);
+            Render.text(hpRed, x, y + 1, Colors.alpha(0xFFFFFFFF, a), true);
         }
     }
 
@@ -469,19 +471,19 @@ final class TargetHud extends GridElement {
      */
     private void bar(int x, int y, float a) {
         float total = maxHealth + Math.max(absorption, 0);
-        Render.rect(x, y, BAR_W, 6, Render.alpha(0xFF1A1A1A, a * 0.8F));
+        Render.rect(x, y, BAR_W, 6, Colors.alpha(0xFF1A1A1A, a * 0.8F));
         float trail = Math.min(1, trailHealth / total);
         float life = Math.min(1, Math.min(shownHealth, maxHealth) / total);
         float abs = Math.min(1, shownHealth / total) - life;
-        Render.rect(x, y, BAR_W * trail, 6, Render.alpha(0xFFE8E0D0, a * 0.7F));
+        Render.rect(x, y, BAR_W * trail, 6, Colors.alpha(0xFFE8E0D0, a * 0.7F));
         float f = Math.min(1, health / maxHealth);
         int color =
                 f > 0.5F
-                        ? Render.mix(0xFFE0C030, 0xFF40C040, (f - 0.5F) * 2)
-                        : Render.mix(0xFFD03030, 0xFFE0C030, f * 2);
-        Render.rect(x, y, BAR_W * life, 6, Render.alpha(color, a));
+                        ? Colors.mix(0xFFE0C030, 0xFF40C040, (f - 0.5F) * 2)
+                        : Colors.mix(0xFFD03030, 0xFFE0C030, f * 2);
+        Render.rect(x, y, BAR_W * life, 6, Colors.alpha(color, a));
         if (abs > 0) {
-            Render.rect(x + BAR_W * life, y, BAR_W * abs, 6, Render.alpha(0xFFE8B020, a));
+            Render.rect(x + BAR_W * life, y, BAR_W * abs, 6, Colors.alpha(0xFFE8B020, a));
         }
     }
 

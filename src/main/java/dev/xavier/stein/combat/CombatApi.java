@@ -8,7 +8,7 @@
 
 package dev.xavier.stein.combat;
 
-import dev.xavier.stein.loader.api.Option;
+import dev.xavier.stein.loader.api.helpers.Colors;
 
 /**
  * What Combat tells other mods (the HUD's minimap paints players by it). Mods share the Loader's
@@ -77,7 +77,7 @@ public final class CombatApi {
     /** The allies' color chosen in Combat (RGB). */
     public static int allyColor() {
         SteinCombat m = mod;
-        return m == null ? Option.RGB[10] : rgb(m.config.allyColor);
+        return m == null ? Colors.rgb(10) : rgb(m.config.allyColor);
     }
 
     /**
@@ -95,7 +95,7 @@ public final class CombatApi {
 
     /** The game's formatting code ('a', '9'...) as RGB. */
     static int rgb(char code) {
-        return Option.rgb(String.valueOf(code));
+        return Colors.rgb(String.valueOf(code));
     }
 
     /**

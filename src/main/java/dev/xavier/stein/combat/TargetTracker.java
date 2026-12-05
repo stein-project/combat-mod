@@ -10,7 +10,7 @@ package dev.xavier.stein.combat;
 
 import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Log;
-import dev.xavier.stein.loader.api.Targeting;
+import dev.xavier.stein.loader.api.helpers.Raycast;
 
 import java.util.Locale;
 
@@ -141,15 +141,15 @@ final class TargetTracker {
         if (me == null) {
             return;
         }
-        Targeting.Ray ray =
-                Targeting.raycast(
-                        Targeting.query()
+        Raycast.Ray ray =
+                Raycast.of(
+                        Raycast.query()
                                 .reach(c.range)
                                 .living()
                                 .visibleOnly()
                                 .cutAtBlock()
                                 .exclude(me));
-        for (Targeting.Hit h : ray.hits) {
+        for (Raycast.Hit h : ray.hits) {
             if (Entities.isPlayer(h.entity) && !quiet(h.entity, now)) {
                 if (LOG && h.entity != aimTarget) {
                     log.info(
