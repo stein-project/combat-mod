@@ -30,11 +30,17 @@ final class CombatPageTeam {
     private final CombatConfig c;
     private final CombatKeys keys;
 
+    /**
+     * The detailed team form is on: every team option shows (the simple form shows only the key).
+     */
+    private final BooleanSupplier detailed;
+
     CombatPageTeam(SteinCombat mod, CombatPage rows) {
         this.mod = mod;
         this.rows = rows;
         this.c = mod.config;
         this.keys = mod.keys;
+        this.detailed = () -> !mod.config.teamSimple;
     }
 
     /**
@@ -53,6 +59,21 @@ final class CombatPageTeam {
      */
     private void myClan(Page page) {
         page.section(tr("steincombat.section.myClan"));
+        // Simple: the Fight View key and the marked lists only, with the team options fixed (see
+        // CombatConfig#teamSimple). Detailed: every option, as chosen.
+        page.option(
+                Option.cycle(
+                                tr("steincombat.teamMode"),
+                                new String[] {
+                                    tr("steincombat.teamMode.simple"),
+                                    tr("steincombat.teamMode.detailed")
+                                },
+                                () -> c.teamSimple ? 0 : 1,
+                                i -> {
+                                    c.teamSimple = i == 0;
+                                    mod.save();
+                                })
+                        .describe(tr("steincombat.teamMode.desc")));
         // Clan Protect: off, block or hit through, kept in its two switches (the key turns it on
         // and off; how it protects stays chosen).
         page.option(
@@ -75,11 +96,13 @@ final class CombatPageTeam {
                         .withCheck(
                                 tr(SHOW_IN_LIST),
                                 () -> rows.listed("clanProtect"),
-                                v -> rows.setListed("clanProtect", v)));
+                                v -> rows.setListed("clanProtect", v))
+                        .visibleWhen(detailed));
         fightView(page);
         page.restore(
                 () -> {
                     CombatConfig d = new CombatConfig();
+                    c.teamSimple = d.teamSimple;
                     c.protectAllies = d.protectAllies;
                     c.clanHitThrough = d.clanHitThrough;
                     c.hideStyle = d.hideStyle;
@@ -120,23 +143,25 @@ final class CombatPageTeam {
         // being gone).
         page.option(
                 Option.cycle(
-                        INDENT + tr("steincombat.view.clan"),
-                        new String[] {
-                            tr("steincombat.view.visible"),
-                            tr("steincombat.view.ghost"),
-                            tr("steincombat.view.gone")
-                        },
-                        () -> c.clanInView ? 0 : c.hideStyle == ClanGuard.GHOST ? 1 : 2,
-                        i -> {
-                            c.clanInView = i == 0;
-                            if (i == 1) {
-                                c.hideStyle = ClanGuard.GHOST;
-                            } else if (i == 2 && c.hideStyle == ClanGuard.GHOST) {
-                                c.hideStyle = ClanGuard.GONE;
-                            }
-                            mod.save();
-                        }));
-        BooleanSupplier clanGone = () -> !c.clanInView && c.hideStyle != ClanGuard.GHOST;
+                                INDENT + tr("steincombat.view.clan"),
+                                new String[] {
+                                    tr("steincombat.view.visible"),
+                                    tr("steincombat.view.ghost"),
+                                    tr("steincombat.view.gone")
+                                },
+                                () -> c.clanInView ? 0 : c.hideStyle == ClanGuard.GHOST ? 1 : 2,
+                                i -> {
+                                    c.clanInView = i == 0;
+                                    if (i == 1) {
+                                        c.hideStyle = ClanGuard.GHOST;
+                                    } else if (i == 2 && c.hideStyle == ClanGuard.GHOST) {
+                                        c.hideStyle = ClanGuard.GONE;
+                                    }
+                                    mod.save();
+                                })
+                        .visibleWhen(detailed));
+        BooleanSupplier clanGone =
+                () -> detailed.getAsBoolean() && !c.clanInView && c.hideStyle != ClanGuard.GHOST;
         page.option(
                 Option.cycle(
                                 INDENT + INDENT + tr("steincombat.view.goneHit"),
@@ -156,39 +181,45 @@ final class CombatPageTeam {
                                 "steincombat.clanGhostName",
                                 () -> c.clanGhostName,
                                 i -> c.clanGhostName = i)
-                        .visibleWhen(() -> !c.clanInView && c.hideStyle == ClanGuard.GHOST));
+                        .visibleWhen(
+                                () ->
+                                        detailed.getAsBoolean()
+                                                && !c.clanInView
+                                                && c.hideStyle == ClanGuard.GHOST));
         marker(page, clanGone);
         // The allies in the Fight View: ghosts that still take every hit, or as they are.
         page.option(
                 Option.cycle(
-                        INDENT + tr("steincombat.view.allies"),
-                        new String[] {
-                            tr("steincombat.view.visibles"), tr("steincombat.view.ghosts")
-                        },
-                        () -> c.ghostAllies ? 1 : 0,
-                        i -> {
-                            c.ghostAllies = i == 1;
-                            mod.save();
-                        }));
+                                INDENT + tr("steincombat.view.allies"),
+                                new String[] {
+                                    tr("steincombat.view.visibles"), tr("steincombat.view.ghosts")
+                                },
+                                () -> c.ghostAllies ? 1 : 0,
+                                i -> {
+                                    c.ghostAllies = i == 1;
+                                    mod.save();
+                                })
+                        .visibleWhen(detailed));
         page.option(
                 ghostName(
                                 INDENT,
                                 "steincombat.allyGhostName",
                                 () -> c.allyGhostName,
                                 i -> c.allyGhostName = i)
-                        .visibleWhen(() -> c.ghostAllies));
+                        .visibleWhen(() -> detailed.getAsBoolean() && c.ghostAllies));
         // Everyone else wearing all their armor (whoever Armor Gap does not mark): ghosts or not.
         page.option(
                 Option.cycle(
-                        INDENT + tr("steincombat.view.armored"),
-                        new String[] {
-                            tr("steincombat.view.visibles"), tr("steincombat.view.ghosts")
-                        },
-                        () -> c.ghostArmored ? 1 : 0,
-                        i -> {
-                            c.ghostArmored = i == 1;
-                            mod.save();
-                        }));
+                                INDENT + tr("steincombat.view.armored"),
+                                new String[] {
+                                    tr("steincombat.view.visibles"), tr("steincombat.view.ghosts")
+                                },
+                                () -> c.ghostArmored ? 1 : 0,
+                                i -> {
+                                    c.ghostArmored = i == 1;
+                                    mod.save();
+                                })
+                        .visibleWhen(detailed));
         // The same, on a key of its own, without the Fight View (only how they look: ghosts still
         // take every hit).
         page.option(
@@ -198,7 +229,8 @@ final class CombatPageTeam {
                                 v -> guard.armoredKey = v,
                                 keys.armoredGhosts,
                                 "armoredGhosts")
-                        .describe(tr("steincombat.armoredGhosts.desc")));
+                        .describe(tr("steincombat.armoredGhosts.desc"))
+                        .visibleWhen(detailed));
     }
 
     /**
@@ -281,8 +313,8 @@ final class CombatPageTeam {
     private void allies(Page page) {
         page.section(tr("steincombat.section.allies"));
         page.option(
-                rows.toggle(
-                        tr("steincombat.clanAllies"), () -> c.clanAllies, v -> c.clanAllies = v));
+                rows.toggle(tr("steincombat.clanAllies"), () -> c.clanAllies, v -> c.clanAllies = v)
+                        .visibleWhen(detailed));
         // Only needed when the clan's tag looks like a rank ("[PRO]"): typed here, it counts.
         page.option(
                 new Option.Text(
@@ -294,20 +326,21 @@ final class CombatPageTeam {
                                     c.myClanTag = tag == null ? "" : tag;
                                     mod.save();
                                 })
-                        .describe(tr("steincombat.myClanTag.desc")));
-        // Off by default: it is what made "[VIP]" and "[ADM]" enemies on a server that is not about
-        // clans.
+                        .describe(tr("steincombat.myClanTag.desc"))
+                        .visibleWhen(detailed));
+        // Off: only the marked nicks and clans are enemies, everyone else is neutral.
         page.option(
                 rows.toggle(
-                        tr("steincombat.enemyFromPrefix"),
-                        () -> c.enemyFromPrefix,
-                        v -> c.enemyFromPrefix = v));
+                                tr("steincombat.everyoneEnemy"),
+                                () -> c.everyoneEnemy,
+                                v -> c.everyoneEnemy = v)
+                        .visibleWhen(detailed));
         page.restore(
                 () -> {
                     CombatConfig d = new CombatConfig();
                     c.clanAllies = d.clanAllies;
                     c.myClanTag = d.myClanTag;
-                    c.enemyFromPrefix = d.enemyFromPrefix;
+                    c.everyoneEnemy = d.everyoneEnemy;
                     mod.save();
                 });
     }

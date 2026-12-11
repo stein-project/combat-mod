@@ -59,6 +59,14 @@ final class CombatConfig {
      */
     Integer legacyAutoWalkKey;
 
+    /**
+     * The team options in their simple form: my clan is allied and disappears with the Fight View
+     * (hits go through it), allies become ghosts with their name, and everyone who is neither in my
+     * clan nor an ally is an enemy. The detailed choices below stay saved and apply again when the
+     * player switches to the detailed form; the accessors give what is in effect.
+     */
+    boolean teamSimple = true;
+
     /** A hit on my clan is cancelled. Allies outside my clan are never protected. */
     boolean protectAllies = true;
 
@@ -154,12 +162,17 @@ final class CombatConfig {
     String myClanTag = "";
 
     /**
-     * Treat as an enemy whoever has brackets in the name different from mine. <b>Off</b>: on an
-     * ordinary server "[VIP]", "[ADM]" and "[PRO]" have the same three letters as a clan tag, and
-     * half the list became an enemy without being one. Turn it on only where the brackets really
-     * are everyone's clan.
+     * The old "enemies by tag" switch. No longer used: a tag in brackets is also a rank ("[VIP]"),
+     * so it made enemies of whoever was not one. Kept in the file; files without {@link
+     * #everyoneEnemy} start it from here.
      */
     boolean enemyFromPrefix = false;
+
+    /**
+     * Everyone who is neither in my clan nor an ally is an enemy, with or without a clan. Off, only
+     * the marked nicks and clans are enemies, and everyone else is neutral.
+     */
+    boolean everyoneEnemy = true;
 
     /** The nick next to the distance, in the nearest enemy element. */
     boolean nearestName = true;
@@ -283,6 +296,46 @@ final class CombatConfig {
 
     /** The allies' nicks, as written. */
     final List<String> allies = new ArrayList<>();
+
+    /** "My clan is allied" in effect: always in the simple form. */
+    boolean clanAllies() {
+        return teamSimple || clanAllies;
+    }
+
+    /** "Everyone else is an enemy" in effect: always in the simple form. */
+    boolean everyoneEnemy() {
+        return teamSimple || everyoneEnemy;
+    }
+
+    /** How my clan hides in effect: gone (hits go through) in the simple form. */
+    int hideStyle() {
+        return teamSimple ? ClanGuard.GONE : hideStyle;
+    }
+
+    /** The Fight View leaves my clan visible: never in the simple form. */
+    boolean clanInView() {
+        return !teamSimple && clanInView;
+    }
+
+    /** Allies become ghosts with the Fight View: always in the simple form. */
+    boolean ghostAllies() {
+        return teamSimple || ghostAllies;
+    }
+
+    /** The allies' ghosts show their name in the simple form. */
+    int allyGhostName() {
+        return teamSimple ? NAME_SHOWN : allyGhostName;
+    }
+
+    /** The fully armored become ghosts with the Fight View: never in the simple form. */
+    boolean ghostArmored() {
+        return !teamSimple && ghostArmored;
+    }
+
+    /** A hit cancelled on my clan goes to whoever is behind: always in the simple form. */
+    boolean clanHitThrough() {
+        return teamSimple || clanHitThrough;
+    }
 
     /** Allied clans, by their upper-case tag: everyone with the tag counts as an ally. */
     final List<String> allyClans = new ArrayList<>();

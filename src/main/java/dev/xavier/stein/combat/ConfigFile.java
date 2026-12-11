@@ -72,11 +72,44 @@ final class ConfigFile {
             return c;
         }
         try (Reader r = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
-            read(c, parse(r));
+            JsonObject o = parse(r);
+            read(c, o);
+            upgradeTeam(c, o);
         } catch (Exception e) {
             LOG.warn(file + " unreadable, using the defaults: " + e);
         }
         return c;
+    }
+
+    /**
+     * A file from before the simple team form: whoever never touched the team options (they are
+     * still the package defaults) starts in the simple form; whoever did keeps the detailed one,
+     * with every choice. "Everyone else is an enemy" starts from the old "enemies by tag".
+     */
+    private static void upgradeTeam(CombatConfig c, JsonObject o) {
+        if (!o.has("everyoneEnemy")) {
+            c.everyoneEnemy = c.enemyFromPrefix;
+        }
+        if (!o.has("teamSimple")) {
+            CombatConfig d = new CombatConfig();
+            c.teamSimple =
+                    c.protectAllies == d.protectAllies
+                            && c.clanHitThrough == d.clanHitThrough
+                            && c.hideStyle == d.hideStyle
+                            && c.clanInView == d.clanInView
+                            && c.ghostAllies == d.ghostAllies
+                            && c.clanGhostName == d.clanGhostName
+                            && c.allyGhostName == d.allyGhostName
+                            && c.ghostArmored == d.ghostArmored
+                            && c.presenceMarker == d.presenceMarker
+                            && c.markerStyle == d.markerStyle
+                            && c.markerColorMode == d.markerColorMode
+                            && c.markerColor == d.markerColor
+                            && c.markerOpacity == d.markerOpacity
+                            && c.clanAllies == d.clanAllies
+                            && c.myClanTag.equals(d.myClanTag)
+                            && c.enemyFromPrefix == d.enemyFromPrefix;
+        }
     }
 
     @SuppressWarnings("deprecation") // the game's Gson only has the instance parse
@@ -146,6 +179,8 @@ final class ConfigFile {
             c.myClanTag = tag == null ? "" : tag;
         }
         c.enemyFromPrefix = bool(o, "enemyFromPrefix", c.enemyFromPrefix);
+        c.everyoneEnemy = bool(o, "everyoneEnemy", c.everyoneEnemy);
+        c.teamSimple = bool(o, "teamSimple", c.teamSimple);
         c.nearestName = bool(o, "nearestName", c.nearestName);
         c.nearestAllyName = bool(o, "nearestAllyName", c.nearestAllyName);
         c.featuresColor = color(o, "featuresColor", c.featuresColor);
@@ -279,6 +314,8 @@ final class ConfigFile {
         o.addProperty("clanFromPrefix", c.clanFromPrefix);
         o.addProperty("myClanTag", c.myClanTag);
         o.addProperty("enemyFromPrefix", c.enemyFromPrefix);
+        o.addProperty("everyoneEnemy", c.everyoneEnemy);
+        o.addProperty("teamSimple", c.teamSimple);
         o.addProperty("nearestName", c.nearestName);
         o.addProperty("nearestAllyName", c.nearestAllyName);
         o.addProperty("featuresColor", String.valueOf(c.featuresColor));
