@@ -95,7 +95,7 @@ final class ClanGuard {
         // No action bar notice: whoever turned on "do not hit my clan" knows what they asked for,
         // and text flashing in the middle of a fight gets in the way more than it informs (and it
         // covers what the server writes there).
-        boolean through = passThrough || mod.config.clanHitThrough;
+        boolean through = passThrough || mod.config.clanHitThrough();
         Object behind = through && !hittingThrough && !dryRun ? behind(target) : null;
         if (behind != null) {
             // The hit goes through: to whoever is behind, the same way as the click (the arm
@@ -126,7 +126,7 @@ final class ClanGuard {
      * The other styles leave it alone (a right click does not hurt anyone).
      */
     boolean onInteractEntity(Object target) {
-        return mod.config.hideStyle == GONE
+        return mod.config.hideStyle() == GONE
                 && Entities.isPlayer(target)
                 && passesThrough(target, Entities.name(target));
     }
@@ -163,12 +163,12 @@ final class ClanGuard {
     private boolean shielded(Object entity, String nick) {
         return mod.teams.isClanmate(nick)
                 && (mod.config.protectAllies
-                        || clanHidden(entity) && mod.config.hideStyle != DISAPPEAR);
+                        || clanHidden(entity) && mod.config.hideStyle() != DISAPPEAR);
     }
 
     /** A hidden clanmate that hits go through: the ghost and gone styles. */
     private boolean passesThrough(Object entity, String nick) {
-        return mod.config.hideStyle != DISAPPEAR
+        return mod.config.hideStyle() != DISAPPEAR
                 && clanHidden(entity)
                 && mod.teams.isClanmate(nick);
     }
@@ -178,7 +178,7 @@ final class ClanGuard {
      * in third person).
      */
     private boolean clanHidden(Object entity) {
-        return hiding && !mod.config.clanInView && entity != Entities.self();
+        return hiding && !mod.config.clanInView() && entity != Entities.self();
     }
 
     /**
@@ -189,8 +189,8 @@ final class ClanGuard {
      */
     boolean onHideEntity(Object entity) {
         if (!hiding
-                || mod.config.clanInView
-                || mod.config.hideStyle == GHOST
+                || mod.config.clanInView()
+                || mod.config.hideStyle() == GHOST
                 || !Entities.isPlayer(entity)) {
             return false;
         }
@@ -210,10 +210,10 @@ final class ClanGuard {
         }
         String nick = Entities.name(entity);
         if (mod.teams.isClanmate(nick)) {
-            return hiding && !mod.config.clanInView && mod.config.hideStyle == GHOST;
+            return hiding && !mod.config.clanInView() && mod.config.hideStyle() == GHOST;
         }
         if (mod.teams.isAlly(nick)) {
-            return hiding && mod.config.ghostAllies;
+            return hiding && mod.config.ghostAllies();
         }
         return armoredGhost(entity);
     }
@@ -223,7 +223,7 @@ final class ClanGuard {
      * its own.
      */
     boolean armoredGhosts() {
-        return hiding && mod.config.ghostArmored || armoredKey;
+        return hiding && mod.config.ghostArmored() || armoredKey;
     }
 
     /**
@@ -255,7 +255,7 @@ final class ClanGuard {
         if (!clan && !mod.teams.isAlly(nick)) {
             return null; // a fully armored enemy or neutral keeps their name
         }
-        int mode = clan ? mod.config.clanGhostName : mod.config.allyGhostName;
+        int mode = clan ? mod.config.clanGhostName : mod.config.allyGhostName();
         if (mode == CombatConfig.NAME_SHOWN) {
             return null;
         }

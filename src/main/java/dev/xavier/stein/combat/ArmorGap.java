@@ -223,7 +223,7 @@ final class ArmorGap {
         if (r == Relation.SELF || r == Relation.ALLY) {
             return true;
         }
-        if (r != Relation.GROUP || mod.config.clanAllies) {
+        if (r != Relation.GROUP || mod.config.clanAllies()) {
             return r == Relation.GROUP;
         }
         Clans.Clan clan = Clans.info(Entities.name(player));

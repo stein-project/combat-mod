@@ -396,7 +396,10 @@ final class Diagnostics {
         int savedClanName = config.clanGhostName;
         int savedAllyName = config.allyGhostName;
         boolean savedClanAllies = config.clanAllies;
+        boolean savedSimple = config.teamSimple;
         try {
+            // The detailed form: the checks below set each team option by hand.
+            config.teamSimple = false;
             config.remote = false;
             config.protectAllies = true;
             config.clanAllies = true;
@@ -439,6 +442,7 @@ final class Diagnostics {
             config.clanGhostName = savedClanName;
             config.allyGhostName = savedAllyName;
             config.clanAllies = savedClanAllies;
+            config.teamSimple = savedSimple;
             mod.save();
         }
     }

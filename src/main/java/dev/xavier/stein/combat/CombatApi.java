@@ -29,10 +29,10 @@ public final class CombatApi {
     /** In my clan. */
     public static final int CLAN = 2;
 
-    /** In another clan that is not allied. */
+    /** Marked as an enemy, or, with "Everyone else is an enemy", neither in my clan nor allied. */
     public static final int ENEMY = 3;
 
-    /** No clan and no alliance: neither enemy nor ally. Since 0.1.1. */
+    /** Neither enemy nor ally (nor in my clan). Since 0.1.1. */
     public static final int NEUTRAL = 4;
 
     /** The running Combat, or null before it starts. */

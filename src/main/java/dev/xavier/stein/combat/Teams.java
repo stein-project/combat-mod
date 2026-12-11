@@ -80,7 +80,7 @@ final class Teams {
     private Set<String> cacheEnemyClans;
     private boolean cacheClanAllies;
     private boolean cacheClanFromPrefix;
-    private boolean cacheEnemyFromPrefix;
+    private boolean cacheEveryoneEnemy;
     // The colors go into the cached painted text.
     private boolean cacheColorNames;
     private long cacheColors;
@@ -158,7 +158,7 @@ final class Teams {
             return true;
         }
         CombatConfig c = mod.config;
-        if (clans.isEmpty() && !c.clanAllies) {
+        if (clans.isEmpty() && !c.clanAllies()) {
             return false;
         }
         String tag = Clans.of(nick);
@@ -168,7 +168,7 @@ final class Teams {
         if (clans.contains(tag)) {
             return true;
         }
-        return c.clanAllies
+        return c.clanAllies()
                 && Players.self() != null
                 && !nick.equalsIgnoreCase(Players.self())
                 && tag.equals(Clans.mine());
@@ -183,7 +183,7 @@ final class Teams {
      * protected nor hidden.
      */
     boolean isClanmate(String nick) {
-        if (!mod.config.clanAllies || nick == null || isMe(nick) || isEnemy(nick)) {
+        if (!mod.config.clanAllies() || nick == null || isMe(nick) || isEnemy(nick)) {
             return false;
         }
         String mine = Clans.mine();
@@ -198,8 +198,8 @@ final class Teams {
     /**
      * The relation Combat gives the player, for the Loader ({@link
      * dev.xavier.stein.loader.api.Relations}). The usual order: marked as enemy beats everything,
-     * then my clan, the allies and, with proof, another clan. null = no opinion: the Loader moves
-     * on to other mods' registrations and, with nothing, neutral.
+     * then my clan, the allies and, with "Everyone else is an enemy", everyone else. null = no
+     * opinion: the Loader moves on to other mods' registrations and, with nothing, neutral.
      */
     Relation relationOf(String nick, String group) {
         if (nick != null) {
@@ -222,8 +222,7 @@ final class Teams {
         if (isAlly(nick)) {
             return Relation.ALLY;
         }
-        boolean proof = clan.proven || mod.config.enemyFromPrefix;
-        return clan.tag != null && mine != null && proof ? Relation.ENEMY : null;
+        return null;
     }
 
     /** {@link CombatApi#relation}, cached (nick not null). */
@@ -241,9 +240,9 @@ final class Teams {
                 || clans != cacheClans
                 || enemies != cacheEnemies
                 || enemyClans != cacheEnemyClans
-                || c.clanAllies != cacheClanAllies
+                || c.clanAllies() != cacheClanAllies
                 || c.clanFromPrefix != cacheClanFromPrefix
-                || c.enemyFromPrefix != cacheEnemyFromPrefix
+                || c.everyoneEnemy() != cacheEveryoneEnemy
                 || c.colorNames != cacheColorNames
                 || colors(c) != cacheColors
                 || !Objects.equals(self, cacheSelf)) {
@@ -255,9 +254,9 @@ final class Teams {
             cacheClans = clans;
             cacheEnemies = enemies;
             cacheEnemyClans = enemyClans;
-            cacheClanAllies = c.clanAllies;
+            cacheClanAllies = c.clanAllies();
             cacheClanFromPrefix = c.clanFromPrefix;
-            cacheEnemyFromPrefix = c.enemyFromPrefix;
+            cacheEveryoneEnemy = c.everyoneEnemy();
             cacheColorNames = c.colorNames;
             cacheColors = colors(c);
         }
@@ -293,8 +292,11 @@ final class Teams {
         if (isAlly(nick)) {
             return CombatApi.ALLY;
         }
-        boolean proof = clan.proven || mod.config.enemyFromPrefix;
-        return clan.tag != null && mine != null && proof ? CombatApi.ENEMY : CombatApi.NEUTRAL;
+        // Everyone else, with or without a clan: an enemy with "Everyone else is an enemy", neutral
+        // otherwise (only the marked ones are enemies then). A clan tag decides nothing here: on
+        // many
+        // servers the brackets are a rank ("[VIP]").
+        return mod.config.everyoneEnemy() && !isMe(nick) ? CombatApi.ENEMY : CombatApi.NEUTRAL;
     }
 
     /**
