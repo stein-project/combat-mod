@@ -71,7 +71,10 @@ final class CombatKeys {
         forecastRush = Keys.bind("key.steincombat.forecastRush", Keys.KEY_NONE, CATEGORY);
     }
 
-    /** Every tick: the presses since the last one, in order. */
+    /**
+     * Every tick: the presses since the last one, in order. A module turned on or off only saves:
+     * the HUD list ({@link ActiveFeatures}) already shows it, so there is no notice.
+     */
     void handle() {
         CombatConfig c = mod.config;
         while (ally.consumeClick()) {
@@ -101,53 +104,53 @@ final class CombatKeys {
         }
         while (noHitDelay.consumeClick()) {
             c.noHitDelay = !c.noHitDelay;
-            toggled("steincombat.noHitDelay", c.noHitDelay);
+            mod.save();
         }
         while (clanProtect.consumeClick()) {
             c.protectAllies = !c.protectAllies;
-            toggled("steincombat.protect", c.protectAllies);
+            mod.save();
         }
         while (autoArmor.consumeClick()) {
             c.autoArmor = !c.autoArmor;
-            toggled("steincombat.autoArmor", c.autoArmor);
+            mod.save();
         }
         while (autoRefill.consumeClick()) {
             // In on-key mode, pressing asks for one trip to the chest (which turns itself off at
             // the
             // end), and does not toggle: pressing again in the middle of a trip does not cancel it.
             c.autoRefill = c.refillMode == AutoRefill.ON_KEY || !c.autoRefill;
-            toggled("steincombat.autoRefill", c.autoRefill);
+            mod.save();
         }
         while (autoProtect.consumeClick()) {
             c.autoProtect = !c.autoProtect;
-            toggled("steincombat.autoProtect", c.autoProtect);
+            mod.save();
         }
         while (smartEffect.consumeClick()) {
             c.smartEffect = !c.smartEffect;
-            toggled("steincombat.smartEffect", c.smartEffect);
+            mod.save();
         }
         while (autoclick.consumeClick()) {
             c.autoclick = !c.autoclick;
-            toggled("steincombat.autoclick", c.autoclick);
+            mod.save();
         }
         while (autoStash.consumeClick()) {
             mod.autoStash.request();
         }
         while (itemLock.consumeClick()) {
             c.itemLock = !c.itemLock;
-            toggled("steincombat.itemLock", c.itemLock);
+            mod.save();
         }
         while (autoTrash.consumeClick()) {
             c.autoTrash = !c.autoTrash;
-            toggled("steincombat.autoTrash", c.autoTrash);
+            mod.save();
         }
         while (armorGap.consumeClick()) {
             c.armorGap = !c.armorGap;
-            toggled("steincombat.armorGap", c.armorGap);
+            mod.save();
         }
         while (lootRadar.consumeClick()) {
             c.lootRadar = !c.lootRadar;
-            toggled("steincombat.lootRadar", c.lootRadar);
+            mod.save();
         }
         while (forecastRush.consumeClick()) {
             mod.supplies.toggle();
@@ -157,12 +160,5 @@ final class CombatKeys {
                                     ? "steincombat.forecast.started"
                                     : "steincombat.forecast.ended"));
         }
-    }
-
-    /** A feature turned on or off by its key: saves and says so on the action bar. */
-    private void toggled(String nameKey, boolean on) {
-        mod.save();
-        Say.actionBar(
-                Lang.tr(on ? "steincombat.featureOn" : "steincombat.featureOff", Lang.tr(nameKey)));
     }
 }

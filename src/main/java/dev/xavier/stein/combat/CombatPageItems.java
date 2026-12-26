@@ -226,10 +226,26 @@ final class CombatPageItems {
                         tr("steincombat.trash.hotbar"),
                         () -> c.trashHotbar,
                         v -> c.trashHotbar = v));
+        p.option(
+                Option.slider(
+                        tr("steincombat.trash.worn"),
+                        0,
+                        AutoTrash.WORN_MAX,
+                        5,
+                        () -> c.trashWornArmor,
+                        v -> {
+                            c.trashWornArmor = (int) Math.round(v);
+                            mod.save();
+                        },
+                        v ->
+                                Math.round(v) == 0
+                                        ? Lang.tr("steincombat.trash.worn.off")
+                                        : Lang.tr("steincombat.trash.worn.level", Math.round(v))));
         p.restore(
                 () -> {
                     c.autoTrash = false;
                     c.trashHotbar = false;
+                    c.trashWornArmor = 0;
                     c.trashItems.clear();
                     c.trashItems.addAll(AutoTrash.DEFAULTS);
                     keys.autoTrash.setKey(Keys.KEY_NONE);
