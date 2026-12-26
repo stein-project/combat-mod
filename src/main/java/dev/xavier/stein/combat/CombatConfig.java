@@ -392,6 +392,9 @@ final class CombatConfig {
     /** Auto Trash also empties the hotbar (never the slot in hand). */
     boolean trashHotbar = false;
 
+    /** Auto Trash also throws away spare armor with less durability left than this; 0 = off. */
+    int trashWornArmor = 0;
+
     /** Auto Stash on (by itself, with health low); its key makes a trip either way. */
     boolean autoStash = false;
 

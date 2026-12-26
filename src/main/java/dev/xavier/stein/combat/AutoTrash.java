@@ -11,6 +11,7 @@ package dev.xavier.stein.combat;
 import dev.xavier.stein.loader.api.Entities;
 import dev.xavier.stein.loader.api.Inventory;
 import dev.xavier.stein.loader.api.Stacks;
+import dev.xavier.stein.loader.api.helpers.InventoryHelpers;
 
 import java.util.Arrays;
 import java.util.List;
@@ -33,6 +34,9 @@ final class AutoTrash {
 
     /** Ticks between two drops (200 ms). */
     private static final int GAP = 4;
+
+    /** The highest "worn armor" setting, in points of durability left (Auto Armor's range). */
+    static final int WORN_MAX = 150;
 
     /** The list a new config starts with: what a fight leaves in the bag and nobody keeps. */
     static final List<String> DEFAULTS =
@@ -64,7 +68,9 @@ final class AutoTrash {
     /** Every tick: one trash stack out, if it is a quiet moment. */
     void tick() {
         CombatConfig c = mod.config;
-        if (!c.autoTrash || c.trashItems.isEmpty() || Entities.self() == null) {
+        if (!c.autoTrash
+                || c.trashItems.isEmpty() && c.trashWornArmor == 0
+                || Entities.self() == null) {
             return;
         }
         if (wait > 0) {
@@ -127,7 +133,16 @@ final class AutoTrash {
                 return true;
             }
         }
-        return false;
+        return worn(c, s);
+    }
+
+    /** Armor about to break, if the player asked for it (what they wear is never looked at). */
+    private static boolean worn(CombatConfig c, Object s) {
+        if (c.trashWornArmor == 0 || InventoryHelpers.armorPiece(s) < 0) {
+            return false;
+        }
+        int max = Stacks.maxDamage(s);
+        return max > 0 && max - Stacks.damage(s) < c.trashWornArmor;
     }
 
     /** The item id as the list keeps it ("minecraft:dirt"). */

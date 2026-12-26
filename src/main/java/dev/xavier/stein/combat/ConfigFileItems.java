@@ -35,6 +35,7 @@ final class ConfigFileItems {
         c.itemLockAll = bool(o, "itemLockAll", c.itemLockAll);
         c.autoTrash = bool(o, "autoTrash", c.autoTrash);
         c.trashHotbar = bool(o, "trashHotbar", c.trashHotbar);
+        c.trashWornArmor = integer(o, "trashWornArmor", c.trashWornArmor, 0, AutoTrash.WORN_MAX);
         if (o.has("trashItems") && o.get("trashItems").isJsonArray()) {
             c.trashItems.clear();
             for (JsonElement e : o.getAsJsonArray("trashItems")) {
@@ -88,6 +89,7 @@ final class ConfigFileItems {
         o.addProperty("itemLockAll", c.itemLockAll);
         o.addProperty("autoTrash", c.autoTrash);
         o.addProperty("trashHotbar", c.trashHotbar);
+        o.addProperty("trashWornArmor", c.trashWornArmor);
         JsonArray trash = new JsonArray();
         for (String id : c.trashItems) {
             trash.add(new com.google.gson.JsonPrimitive(id));

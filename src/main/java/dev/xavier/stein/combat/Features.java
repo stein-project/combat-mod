@@ -12,10 +12,9 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Combat's features that turn on and off, in the Panel's order: the name (the same in the Panel, in
- * the on/off notice and in the HUD list), the category (the color in the list) and whether it is on
- * now. A single place: the HUD list ({@link ActiveFeatures}) and each one's "Show in list" come
- * from here.
+ * Combat's features that turn on and off, in the Panel's order: the name (the same in the Panel and
+ * in the HUD list), the category (the color in the list) and whether it is on now. A single place:
+ * the HUD list ({@link ActiveFeatures}) and each one's "Show in list" come from here.
  */
 final class Features {
 
